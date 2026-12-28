@@ -145,9 +145,6 @@
 
                     <!-- Voice, Speed & Font Controls -->
                     <div class="flex flex-wrap items-center gap-2">
-                        <select id="ttsVoiceSelect" class="text-xs bg-parchment border border-goldAntique/30 rounded-lg px-2 py-1.5 text-emeraldDeep max-w-[150px] focus:outline-none focus:ring-1 focus:ring-goldAntique" title="Narrator Voice">
-                            <option value="">Default Voice</option>
-                        </select>
                         <select id="ttsRateSelect" class="text-xs bg-parchment border border-goldAntique/30 rounded-lg px-2 py-1.5 text-emeraldDeep focus:outline-none focus:ring-1 focus:ring-goldAntique" title="Reading Speed">
                             <option value="0.75">0.75x</option>
                             <option value="0.9">0.9x</option>
@@ -342,7 +339,7 @@
         // Data & Pre-loaded Story
         // ==============================
         const STORAGE_KEY = 'scent_of_saintliness_stories_v1';
-        const MP3_AUDIO_MAP = {
+  const MP3_AUDIO_MAP = {
             'musa-as-1': './Musa_(as).mp3'
         };
 
@@ -647,85 +644,19 @@ Allah told Musa (alaihi salam), “Qarun asked you forty times for forgiveness. 
         // ==============================
         // Text-to-Speech (TTS) Engine
         // ==============================
-        const synth = window.speechSynthesis;
         const narrationAudio = new Audio();
         narrationAudio.preload = 'none';
         let usingMp3Narration = false;
         const ttsPlayPauseBtn = document.getElementById('ttsPlayPause');
         const ttsPlayIcon = document.getElementById('ttsPlayIcon');
         const ttsStopBtn = document.getElementById('ttsStop');
-        const ttsVoiceSelect = document.getElementById('ttsVoiceSelect');
         const ttsRateSelect = document.getElementById('ttsRateSelect');
         const ttsProgressBar = document.getElementById('ttsProgressBar');
         const ttsStatusText = document.getElementById('ttsStatusText');
         const ttsIndicator = document.getElementById('ttsIndicator');
 
-        let voices = [];
-        let ttsQueue = [];
-        let currentQueueIndex = 0;
         let isSpeaking = false;
         let isPaused = false;
-        let isWaitingInPause = false;
-        let pauseTimer = null;
-
-        function clearPauseTimer() {
-            if (pauseTimer) {
-                clearTimeout(pauseTimer);
-                pauseTimer = null;
-            }
-            isWaitingInPause = false;
-        }
-
-        function scoreVoice(v) {
-            const name = (v.name || '').toLowerCase();
-            const lang = (v.lang || '').toLowerCase();
-            let score = 0;
-            // Prioritize Google UK English Female as the default voice
-            if (/google uk english female/i.test(name)) score += 1000;
-            // Closest mobile fallbacks when Google UK English Female isn't installed
-            if (/en-gb/.test(lang)) score += 200;
-            if (/kate|serena|martha|daniel|moira|samantha|female/.test(name)) score += 120;
-            if (/^en/i.test(lang)) score += 100;
-            if (/natural|neural|online|enhanced/.test(name)) score += 50;
-            if (/google/.test(name)) score += 30;
-            if (/en-gb|en-us/.test(lang)) score += 10;
-            return score;
-        }
-
-        function populateVoices() {
-            if (!synth) return;
-            const rawVoices = synth.getVoices() || [];
-            voices = [...rawVoices].sort((a, b) => scoreVoice(b) - scoreVoice(a));
-
-            const prev = ttsVoiceSelect.value;
-            ttsVoiceSelect.innerHTML = '';
-
-            if (!voices.length) {
-                ttsVoiceSelect.innerHTML = '<option value="">Default Voice</option>';
-                return;
-            }
-
-            voices.forEach(v => {
-                const opt = document.createElement('option');
-                opt.value = v.name;
-                const isNatural = /natural|neural|online|enhanced|google/i.test(v.name);
-                opt.textContent = `${isNatural ? '★ ' : ''}${v.name}${isNatural ? ' · Natural' : ''}`;
-                ttsVoiceSelect.appendChild(opt);
-            });
-
-            if (prev && voices.some(v => v.name === prev)) {
-                ttsVoiceSelect.value = prev;
-            } else {
-                ttsVoiceSelect.value = voices[0].name;
-            }
-        }
-
-        if (synth) {
-            populateVoices();
-            if (typeof synth.onvoiceschanged !== 'undefined') {
-                synth.onvoiceschanged = populateVoices;
-            }
-        }
 
         function highlightActiveParagraph(index) {
             readerContent.querySelectorAll('p').forEach(p => p.classList.remove('active-paragraph'));
@@ -757,34 +688,9 @@ Allah told Musa (alaihi salam), “Qarun asked you forty times for forgiveness. 
             lucide.createIcons();
         }
 
-        function buildStoryQueue(story) {
-            const queue = [{ text: story.title, paragraphIndex: 0, pauseAfterMs: 850 }];
-            const paragraphs = story.content
-                .split(/\n\s*\n/)
-                .map(p => p.trim())
-                .filter(Boolean);
-
-            paragraphs.forEach((para, idx) => {
-                const sentences = para.match(/[^.!?]+[.!?]+["”']?|[^.!?]+$/g) || [para];
-                sentences.forEach((s, sIdx) => {
-                    const cleaned = s.trim();
-                    if (!cleaned) return;
-                    const isLastInParagraph = sIdx === sentences.length - 1;
-                    queue.push({
-                        text: cleaned,
-                        paragraphIndex: idx + 1,
-                        pauseAfterMs: isLastInParagraph ? 800 : 400
-                    });
-                });
-            });
-            return queue;
-        }
-
         function stopTTS() {
-            clearPauseTimer();
             isSpeaking = false;
             isPaused = false;
-            currentQueueIndex = 0;
             sfxBadge.textContent = '';
             stopBackgroundWind();
             if (usingMp3Narration) {
@@ -792,149 +698,65 @@ Allah told Musa (alaihi salam), “Qarun asked you forty times for forgiveness. 
                 narrationAudio.currentTime = 0;
                 usingMp3Narration = false;
             }
-            if (synth) synth.cancel();
             updateTTSUI('idle');
         }
 
-        // Format text phonetically for TTS while keeping displayed story text unchanged
-        function formatTextForTTS(text) {
-            return String(text || '')
-                .replace(/\bHarun\b/gi, 'Ha-Roon')
-                .replace(/\bAllah\b/gi, 'Ul-laah');
-        }
-
-        function speakNextItem() {
-            if (!isSpeaking || isPaused) return;
-
-            if (currentQueueIndex >= ttsQueue.length) {
-                ttsProgressBar.style.width = '100%';
-                pauseTimer = setTimeout(() => stopTTS(), 600);
-                return;
-            }
-
-            const item = ttsQueue[currentQueueIndex];
-            highlightActiveParagraph(item.paragraphIndex);
-
-            const utterance = new SpeechSynthesisUtterance(formatTextForTTS(item.text));
-            const selectedVoiceName = ttsVoiceSelect.value;
-            const voice = voices.find(v => v.name === selectedVoiceName);
-            if (voice) utterance.voice = voice;
-
-            // Gentle storytelling rate & slightly warm pitch
-            utterance.rate = parseFloat(ttsRateSelect.value) || 0.95;
-            utterance.pitch = 0.98;
-
-            utterance.onend = () => {
-                if (!isSpeaking || isPaused) return;
-                currentQueueIndex++;
-                const pct = Math.min(100, Math.round((currentQueueIndex / ttsQueue.length) * 100));
-                ttsProgressBar.style.width = `${pct}%`;
-
-                // Natural pause between sentences/paragraphs
-                isWaitingInPause = true;
-                pauseTimer = setTimeout(() => {
-                    isWaitingInPause = false;
-                    pauseTimer = null;
-                    if (isSpeaking && !isPaused) {
-                        speakNextItem();
-                    }
-                }, item.pauseAfterMs);
-            };
-
-            utterance.onerror = () => {
-                if (!isSpeaking || isPaused) return;
-                stopTTS();
-            };
-
-            startBackgroundWind();
-            synth.speak(utterance);
-        }
+        ttsRateSelect.addEventListener('change', () => {
+            narrationAudio.playbackRate = parseFloat(ttsRateSelect.value) || 0.95;
+        });
 
         ttsPlayPauseBtn.addEventListener('click', () => {
             const story = stories.find(s => s.id === currentStoryId);
             if (!story) return;
 
             const mp3Url = (MP3_AUDIO_MAP[story.id] || story.audioUrl || '').trim();
-            if (mp3Url) {
-                if (isSpeaking && !isPaused) {
-                    isPaused = true;
-                    narrationAudio.pause();
-                    updateBackgroundWindVolume();
-                    updateTTSUI('paused');
-                    return;
-                }
-                if (isSpeaking && isPaused && usingMp3Narration) {
-                    isPaused = false;
-                    usingMp3Narration = true;
-                    updateTTSUI('playing');
-                    startBackgroundWind();
-                    updateBackgroundWindVolume();
-                    narrationAudio.play().catch(() => showToast('Could not play MP3 audio.'));
-                    return;
-                }
-
-                stopTTS();
-                usingMp3Narration = true;
-                isSpeaking = true;
-                isPaused = false;
-                narrationAudio.src = mp3Url;
-                narrationAudio.playbackRate = parseFloat(ttsRateSelect.value) || 0.95;
-                narrationAudio.ontimeupdate = () => {
-                    if (narrationAudio.duration > 0) {
-                        const pct = Math.min(100, Math.round((narrationAudio.currentTime / narrationAudio.duration) * 100));
-                        ttsProgressBar.style.width = `${pct}%`;
-                    }
-                };
-                narrationAudio.onended = () => stopTTS();
-                narrationAudio.onerror = () => {
-                    usingMp3Narration = false;
-                    showToast('MP3 unavailable; falling back to device voice.');
-                    ttsPlayPauseBtn.click();
-                };
-                updateTTSUI('playing');
-                startBackgroundWind();
-                narrationAudio.play().catch(() => {
-                    usingMp3Narration = false;
-                    stopTTS();
-                });
+            if (!mp3Url) {
+                showToast('MP3 audio unavailable.');
                 return;
             }
 
-            if (!synth) {
-                showToast('Text-to-Speech is not supported in this browser.');
-                return;
-            }
             if (isSpeaking && !isPaused) {
                 isPaused = true;
+                narrationAudio.pause();
                 updateBackgroundWindVolume();
-                if (isWaitingInPause) {
-                    clearPauseTimer();
-                } else {
-                    synth.pause();
-                }
                 updateTTSUI('paused');
-            } else if (isSpeaking && isPaused) {
+                return;
+            }
+            if (isSpeaking && isPaused && usingMp3Narration) {
                 isPaused = false;
+                usingMp3Narration = true;
                 updateTTSUI('playing');
                 startBackgroundWind();
                 updateBackgroundWindVolume();
-                if (synth.paused) {
-                    synth.resume();
-                } else {
-                    // Resumed from a between-sentence or between-paragraph pause
-                    speakNextItem();
-                }
-            } else {
-                const story = stories.find(s => s.id === currentStoryId);
-                if (!story) return;
-                ttsQueue = buildStoryQueue(story);
-                currentQueueIndex = 0;
-                isSpeaking = true;
-                isPaused = false;
-                updateTTSUI('playing');
-                startBackgroundWind();
-                speakNextItem();
+                narrationAudio.play().catch(() => showToast('Could not play MP3 audio.'));
+                return;
             }
+
+            stopTTS();
+            usingMp3Narration = true;
+            isSpeaking = true;
+            isPaused = false;
+            narrationAudio.src = mp3Url;
+            narrationAudio.playbackRate = parseFloat(ttsRateSelect.value) || 0.95;
+            narrationAudio.ontimeupdate = () => {
+                if (narrationAudio.duration > 0) {
+                    const pct = Math.min(100, Math.round((narrationAudio.currentTime / narrationAudio.duration) * 100));
+                    ttsProgressBar.style.width = `${pct}%`;
+                }
+            };
+            narrationAudio.onended = () => stopTTS();
+            narrationAudio.onerror = () => {
+                usingMp3Narration = false;
+                stopTTS();
+                showToast('MP3 audio unavailable.');
+            };
+            updateTTSUI('playing');
+            startBackgroundWind();
+            narrationAudio.play().catch(() => {
+                usingMp3Narration = false;
+                stopTTS();
+                showToast('MP3 audio unavailable.');
+            });
         });
 
         ttsStopBtn.addEventListener('click', stopTTS);
