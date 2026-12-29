@@ -129,6 +129,9 @@
                         <button id="ttsPlayPause" class="flex items-center justify-center w-11 h-11 rounded-full bg-emeraldDeep hover:bg-emeraldLight text-ivory transition-all shadow-md cursor-pointer" title="Play / Pause Reading">
                             <i id="ttsPlayIcon" data-lucide="play" class="w-5 h-5 ml-0.5"></i>
                         </button>
+                        <button id="ttsPause" class="flex items-center justify-center w-9 h-9 rounded-full bg-parchment hover:bg-goldAntique/20 text-emeraldDeep border border-goldAntique/30 transition-all cursor-pointer" title="Pause Reading">
+                            <i data-lucide="pause" class="w-4 h-4"></i>
+                        </button>
                         <button id="ttsStop" class="flex items-center justify-center w-9 h-9 rounded-full bg-parchment hover:bg-goldAntique/20 text-emeraldDeep border border-goldAntique/30 transition-all cursor-pointer" title="Stop Reading">
                             <i data-lucide="square" class="w-4 h-4"></i>
                         </button>
@@ -330,7 +333,7 @@
         // ==============================
         const STORAGE_KEY = 'scent_of_saintliness_custom_stories_v1';
         const MP3_AUDIO_MAP = {
-            'musa-as-1': './Swcent.mp3'
+            'musa-as-1': './musa-as-1.mp3'
         };
 
         const PRELOADED_STORY = {
@@ -525,6 +528,7 @@ The Bani Israel were always asking for a god-idol to worship just as their neigh
         let usingMp3Narration = false;
         const ttsPlayPauseBtn = document.getElementById('ttsPlayPause');
         const ttsPlayIcon = document.getElementById('ttsPlayIcon');
+        const ttsPauseBtn = document.getElementById('ttsPause');
         const ttsStopBtn = document.getElementById('ttsStop');
         const ttsRateSelect = document.getElementById('ttsRateSelect');
         const ttsProgressBar = document.getElementById('ttsProgressBar');
@@ -627,6 +631,14 @@ The Bani Israel were always asking for a god-idol to worship just as their neigh
                 stopTTS();
                 showToast('MP3 audio unavailable.');
             });
+        });
+
+        ttsPauseBtn.addEventListener('click', () => {
+            if (isSpeaking && !isPaused && usingMp3Narration) {
+                isPaused = true;
+                narrationAudio.pause();
+                updateTTSUI('paused');
+            }
         });
 
         ttsStopBtn.addEventListener('click', stopTTS);
