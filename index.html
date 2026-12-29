@@ -161,21 +161,6 @@
                     </div>
                 </div>
 
-                <!-- Sound Effects (SFX) Controls -->
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-goldAntique/20 text-xs">
-                    <div class="flex items-center gap-2">
-                        <button id="sfxToggleBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emeraldDeep/10 hover:bg-emeraldDeep/20 text-emeraldDeep border border-goldAntique/30 font-medium transition-colors cursor-pointer" title="Toggle Atmospheric Sound Effects">
-                            <i id="sfxToggleIcon" data-lucide="volume-2" class="w-3.5 h-3.5 text-goldAntique"></i>
-                            <span id="sfxToggleLabel">SFX: On</span>
-                        </button>
-                        <span id="sfxBadge" class="text-[11px] text-inkMuted italic"></span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <label for="sfxVolume" class="text-[11px] text-inkMuted">SFX Volume</label>
-                        <input id="sfxVolume" type="range" min="0" max="1" step="0.05" value="0.35" class="w-20 accent-goldAntique cursor-pointer">
-                    </div>
-                </div>
-
                 <!-- Progress Bar -->
                 <div class="w-full h-1.5 bg-parchment rounded-full overflow-hidden">
                     <div id="ttsProgressBar" class="h-full bg-gradient-to-r from-emeraldDeep to-goldAntique w-0 transition-all duration-300"></div>
@@ -311,6 +296,11 @@
                     <label class="block text-xs font-semibold text-emeraldDeep mb-1">Story Content (separate paragraphs with a blank line)</label>
                     <textarea id="editStoryContent" rows="10" class="w-full px-3 py-2 rounded-lg bg-parchment border border-goldAntique/30 text-sm leading-relaxed focus:outline-none focus:ring-1 focus:ring-goldAntique" placeholder="Write or paste the story here..." required></textarea>
                 </div>
+                <div>
+                    <label class="block text-xs font-semibold text-emeraldDeep mb-1">Upload Story Audio (optional MP3 / audio file)</label>
+                    <input type="file" id="editStoryAudioFile" accept="audio/*" class="w-full text-xs text-inkMuted file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-goldAntique/30 file:text-xs file:font-medium file:bg-parchment file:text-emeraldDeep hover:file:bg-goldAntique/20 cursor-pointer">
+                    <p id="editStoryAudioName" class="text-[11px] text-inkMuted mt-1 hidden"></p>
+                </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" id="cancelEditorBtn" class="px-4 py-2 rounded-lg bg-parchment text-emeraldDeep text-xs font-medium hover:bg-goldAntique/20 cursor-pointer">Cancel</button>
                     <button type="submit" class="px-4 py-2 rounded-lg bg-emeraldDeep text-ivory text-xs font-semibold hover:bg-emeraldLight cursor-pointer">Save Story</button>
@@ -336,10 +326,10 @@
 
     <script>
         // ==============================
-        // Data & Pre-loaded Story
+        // Story Data, State & Helpers
         // ==============================
-        const STORAGE_KEY = 'scent_of_saintliness_stories_v1';
-  const MP3_AUDIO_MAP = {
+        const STORAGE_KEY = 'scent_of_saintliness_custom_stories_v1';
+        const MP3_AUDIO_MAP = {
             'musa-as-1': './Scwent.mp3'
         };
 
@@ -348,216 +338,102 @@
             title: 'Musa (alaihi salam)',
             collection: '1st Collection • Sohbats of Hajja Aminah Adil',
             isPreloaded: true,
-            content: `When Musa (alaihi salam) went up Mount Sinai he told his people he would be gone for forty days. But the Bani Israil in those days counted the day as one and the night also as one. So they reached forty days in half the time and they thought that because of their sins their prophet had been taken away from them.
+            content: `When Musa (alaihi salam) went up Mount Sinai, he told his people he would be gone for 40 days. But the Bani Israel in those days counted the day as one and the night also as one. So they reached 40 days in half the time, and they thought that because of their sins their Prophet had been taken away from them.
 
-Earlier when Musa (alaihi salam) had led them out of Egypt they had crossed the Red Sea safely by Allah’s permission. Pharaoh and his armies following behind them had been drowned when the sea closed back over them. All the soldiers with their armor, their weapons, their gold and silver, all were covered by the sea. The law of the Jews forbids them from taking the spoils of war. The weapons and artifacts that washed up onto the shore had to be destroyed by burning. This left only a molten mass of the metals from which they were made.
+Earlier when Musa (alaihi salam) had led them out of Egypt they had crossed the Red Sea safely by Allah's permission. Pharaoh and his armies following behind them had been drowned when the sea closed back over them. All the soldiers with their armor, their weapons, their gold and silver, all were covered by the sea.
 
-There was a man called Samiri, a companion of the Prophet Musa (alaihi salam). At the time when Samiri was a child, Pharaoh had ordered the killing of all the boys of the Bani Israil. Samiri’s parents sent him into the desert to protect him from Pharaoh. Jibrail (alaihi salam) would come and suckle these small sons of the Bani Israil with his wings. Because of this Samiri was very familiar with the Archangel and, unlike most people, he could see Saidina Jibrail (alaihi salam) riding the Horse of Life when he came to visit Saidina Musa (alaihi salam). Samiri gathered the sand from the hoof print of this horse and hid it in his jubba. Samiri made his living as a goldsmith. He took the melted gold from pharaoh’s army and mixed it with the sand from the footprint of the Horse of Life and fashioned a statue of a golden calf that moved and talked because of the power of that sand.
+The law of the Jews forbids them from taking the spoils of war. The weapons and artifacts that washed up onto the shore had to be destroyed by burning. This left only a molten mass of the metals from which they were made.
 
-The Bani Israil were always asking for a god idol to worship just as their neighbors had. Samiri told them that their prophet Musa (alaihi salam) had forgotten to give them their idol and so now he would give them this calf to be their god.
+There was a man called Samiri, a companion of the Prophet Musa (alaihi salam). At the time when Samiri was a child, Pharaoh had ordered the killing of all the boys of the Bani Israel. Samiri's parents sent him into the desert to protect him from Pharaoh. Jibrail (alaihi salam) would come and suckle these small sons of the Bani Israel with his wings.
 
-The Bani Israil began to worship this calf and dance around it.
+Because of this Samiri was very familiar with the Archangel, and unlike most people, he could see Jibrail (alaihi salam) riding the horse of life when he came to visit Musa (alaihi salam). Samiri gathered the sand from the hoof print of this horse and hid it in his jubba.
 
-At that time the Bani Israil numbered seventy thousand people. Only twelve thousand did not succumb to worshipping the calf. Sayyidina Harun (alaihi salam) went with that twelve thousand to another distant place.
+Samiri made his living as a goldsmith. He took the melted gold from Pharaoh's army and mixed it with the sand from the footprint of the horse of life, and fashioned a statue of a golden calf that moved and talked because of the power of that sand.
 
-Meanwhile, Saidina Musa (alaihi salam) was in khalwat on Mt. Sinai waiting to be given the Torah. He was so close to Heaven that he could hear the leaves being cut and the scratching of the Divine Pen. There were so many leaves of the Torah that not even seven camels could carry them all.
-
-Jibrail (alaihi salam) came to Saidina Musa (alaihi salam) and told him that his people had gone astray and were worshipping a calf. Saidina Musa (alaihi salam) in anger said, “O my Lord. You are the One Who guides and the One Who misguides. It is You Who has misled them.”
-
-Saidina Musa (alaihi salam) got the Torah and came down to his people. He saw them dancing around the calf. He grabbed Harun (alaihi salam) by the beard accusing him of misleading the people. Harun (alaihi salam) explained that, fearing for his life, he had left the people alone.
-
-Musa (alaihi salam) then threw the Torah to the ground. Two pages broke and the writing flew away.
-
-“Why didn’t you wait the forty days for me to return?” Musa (alaihi salam) asked his people.
-
-“Samiri deceived us,” they answered. The punishment of Samiri was that from that day to the end of time no one talked to him or came near him.
-
-As for the calf, they burned it, but gold doesn’t burn it only melts. So Saidina Jib-rah-eel (alaihi salam) told Musa (alaihi salam) to go to the bank of the Nile and gather a grass growing there called, “Kimiya”. This herb would make the gold burn to ashes. Musa (alaihi salam) sent his nephew Qarun to collect a handful of this grass but Qarun was greedy and he took a camel load for himself and he hid it. Saidina Musa (alaihi salam) spread the handful of Kimiya on the calf and it burned to ashes.
-
-At that time the law of the Bani Israil required a physical punishment for every breach of the law; they could not just be forgiven as we can be now. Their sins were written by the Divine Will on the foreheads and their doors for all to know. Allah commanded that for the sin of idol worship the twelve thousand who did not worship the calf should kill the fifty-eight thousand who did, and this was accepted by all.
-
-Early in the morning they went out into the desert. The fifty-eight thousand sinners sat in rows and the twelve thousand believers had to kill them, even the members of their families and loved ones. But they could not look into their faces and kill them so from Allah’s Mercy came a dense cloud that blurred the faces of the sinners enabling the believers to carry out God’s Orders. From early morning until after ‘Asr the cloud remained. When it cleared there was blood and dead bodies all over the sand.
-
-Musa (alaihi salam) cried out to his Lord, “O my Lord, my community is finished.”
-
-Allah answered him that because all had obeyed the Lord’s judgment, the executioner and executed were all awarded Paradise.
-
-But Saidina Musa (alaihi salam) continued to cry that his community was not as strong as they had been before and they were not clean.
-
-Allah then commanded Musa (alaihi salam) to throw the ashes of the calf into the Nile and then drink from the water. Those whose hearts were pure would remain men but those whose hearts were tainted would begin to look like cows. In this way they could tell the pure from the impure. They executed the ones who looked like cows and so completely purified the community. However, the result was that all the people drank the water in which the gold had been dissolved and to this day all the Bani Israil have the love of gold in their hearts.
-
-Now Qarun took his camel loaded with Kimiya and began turning everything into gold, even the door step of his house. He bought many white slaves and sent them around the streets dressed in gold to make people envious.
-
-Qarun wanted to be the Prophet. He was jealous of Saidina Musa (alaihi salam). He wanted the community to be his. He invited the people to his house to eat and drink until even the believers began to gather there. He had so many treasures that seventy camels were not able to carry even the keys to his treasure chests.
-
-Saidina Musa’s (alaihi salam) people had to pay Zakat. They had to pay one out of four, whereas Muslims only have to pay one out of forty.
-
-Musa (alaihi salam) asked Qarun for his Zakat. Qarun began to argue and to bargain. Musa (alaihi salam) offered him, “Pay one in one hundred, one in one thousand.” Qarun refused even this. He even got a prostitute to agree to swear that she was pregnant by Musa (alaihi salam).
-
-All the people gathered at Qarun’s house. Qarun invited Musa (alaihi salam) to come in and give Sohbet, which he did. Then he invited the people to ask questions. A man asked, “If someone steals what is the punishment?” “We cut off his hand,” answered Musa (alaihi salam). “If he commits adultery?” “He is stoned,” Musa (alaihi salam) answered.
-
-Then the prostitute appeared and would have given false testimony against Musa (alaihi salam) but Allah tied her tongue. Musa (alaihi salam) laid his staff on her stomach and the baby spoke and told the name of its real father.
-
-Saidina Musa (alaihi salam) was hot tempered. He asked Allah to give him power over Qarun as he had given him over Pharaoh. He told the people to choose sides. All went with Musa (alaihi salam) except two who stayed with Qarun. Musa (alaihi salam) ordered the earth to swallow them to the knees. Then Qarun, out of fear, offered to pay his Zakat.
-
-Musa (alaihi salam) ordered the earth to swallow him to the waist. Musa (alaihi salam) said, “To hell with your Zakat,” and Qarun then offered half of all his wealth.
-
-“Keep your money,” said Musa (alaihi salam) and ordered the earth to swallow them to the neck. Qarun offered all his money but still Musa (alaihi salam) ordered the earth to swallow the three completely.
-
-The people began to talk that now Musa (alaihi salam) had all Qarun’s money for himself. So Musa (alaihi salam) ordered the earth to swallow the treasure as well.
-
-Allah told Musa (alaihi salam), “Qarun asked you forty times for forgiveness. If he had asked Me even once I would have forgiven him.”`
+The Bani Israel were always asking for a god-idol to worship just as their neighbors had. Samiri told them that their Prophet Musa (alaihi salam) had forgotten to give them their idol, and so now he would give them this calf to be their god.`
         };
 
-        let stories = loadStories();
-        let currentStoryId = PRELOADED_STORY.id;
-        let isAdmin = false;
-        let currentFontSize = 18; // px
-
-        function loadStories() {
+        function loadCustomStories() {
             try {
-                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-                return [PRELOADED_STORY, ...saved];
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
             } catch (e) {
-                return [PRELOADED_STORY];
+                return [];
             }
         }
 
         function saveCustomStories() {
-            const custom = stories.filter(s => !s.isPreloaded);
             try {
+                const custom = stories.filter(s => !s.isPreloaded);
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(custom));
             } catch (e) {
-                console.warn('Could not save stories to localStorage', e);
+                showToast('Could not save stories locally (storage may be full).');
             }
         }
 
-        function showToast(msg) {
-            const el = document.getElementById('toast');
-            el.textContent = msg;
-            el.classList.remove('hidden');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+        let stories = [PRELOADED_STORY, ...loadCustomStories()];
+        let currentStoryId = PRELOADED_STORY.id;
+        let currentFontSize = 18;
+        let isAdmin = false;
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         function calcReadTime(text) {
-            const words = (text || '').trim().split(/\s+/).filter(Boolean).length;
-            const mins = Math.max(1, Math.round(words / 200));
+            const words = String(text || '').trim().split(/\s+/).filter(Boolean).length;
+            const mins = Math.max(1, Math.ceil(words / 200));
             return `${mins} min read`;
         }
 
-        function escapeHtml(str) {
-            return String(str).replace(/[&<>"']/g, m => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            }[m]));
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
         }
 
         // ==============================
-        // Web Audio API Sound Effects
+        // Story Audio Upload Helper
         // ==============================
-        let audioCtx = null;
-        let sfxEnabled = true;
-        let sfxVolume = 0.35;
+        let uploadedAudioDataUrl = '';
+        let uploadedAudioFileName = '';
+        const editStoryAudioFile = document.getElementById('editStoryAudioFile');
+        const editStoryAudioName = document.getElementById('editStoryAudioName');
 
-        const sfxToggleBtn = document.getElementById('sfxToggleBtn');
-        const sfxToggleIcon = document.getElementById('sfxToggleIcon');
-        const sfxToggleLabel = document.getElementById('sfxToggleLabel');
-        const sfxVolumeInput = document.getElementById('sfxVolume');
-        const sfxBadge = document.getElementById('sfxBadge');
-
-        function ensureAudioContext() {
-            if (!audioCtx) {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (AudioCtx) audioCtx = new AudioCtx();
-            }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume().catch(() => {});
-            }
-            return audioCtx;
+        if (editStoryAudioFile) {
+            editStoryAudioFile.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) {
+                    uploadedAudioDataUrl = '';
+                    uploadedAudioFileName = '';
+                    if (editStoryAudioName) editStoryAudioName.classList.add('hidden');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => {
+                    uploadedAudioDataUrl = String(reader.result || '');
+                    uploadedAudioFileName = file.name;
+                    if (editStoryAudioName) {
+                        editStoryAudioName.textContent = `Selected: ${file.name}`;
+                        editStoryAudioName.classList.remove('hidden');
+                    }
+                };
+                reader.onerror = () => {
+                    showToast('Could not read audio file.');
+                };
+                reader.readAsDataURL(file);
+            });
         }
-
-        // Continuous soft wind/ambient background matching the attached audio
-        let bgWindNodes = null;
-        function startBackgroundWind() {
-            if (!sfxEnabled || bgWindNodes) return;
-            const ctx = ensureAudioContext();
-            if (!ctx) return;
-            const now = ctx.currentTime;
-
-            const bufferSize = ctx.sampleRate * 4;
-            const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-            const data = noiseBuffer.getChannelData(0);
-            let lastOut = 0;
-            for (let i = 0; i < bufferSize; i++) {
-                const white = Math.random() * 2 - 1;
-                data[i] = (lastOut + 0.02 * white) / 1.02;
-                lastOut = data[i];
-                data[i] *= 2.5;
-            }
-
-            const src = ctx.createBufferSource();
-            src.buffer = noiseBuffer;
-            src.loop = true;
-
-            const filter = ctx.createBiquadFilter();
-            filter.type = 'bandpass';
-            filter.frequency.setValueAtTime(280, now);
-            filter.Q.setValueAtTime(1.1, now);
-
-            const lfo = ctx.createOscillator();
-            lfo.type = 'sine';
-            lfo.frequency.setValueAtTime(0.11, now);
-            const lfoGain = ctx.createGain();
-            lfoGain.gain.setValueAtTime(150, now);
-            lfo.connect(lfoGain).connect(filter.frequency);
-
-            const masterGain = ctx.createGain();
-            masterGain.gain.setValueAtTime(0.001, now);
-            masterGain.gain.linearRampToValueAtTime(Math.max(0.01, sfxVolume * 0.16), now + 1.5);
-
-            src.connect(filter).connect(masterGain).connect(ctx.destination);
-            src.start(now);
-            lfo.start(now);
-
-            bgWindNodes = { src, lfo, masterGain };
-        }
-
-        function updateBackgroundWindVolume() {
-            if (!bgWindNodes || !audioCtx) return;
-            const now = audioCtx.currentTime;
-            const target = sfxEnabled ? Math.max(0.001, sfxVolume * 0.16) : 0.0001;
-            bgWindNodes.masterGain.gain.setTargetAtTime(target, now, 0.15);
-        }
-
-        function stopBackgroundWind() {
-            if (!bgWindNodes) return;
-            try {
-                bgWindNodes.src.stop();
-                bgWindNodes.lfo.stop();
-                bgWindNodes.src.disconnect();
-                bgWindNodes.lfo.disconnect();
-                bgWindNodes.masterGain.disconnect();
-            } catch (e) {}
-            bgWindNodes = null;
-        }
-
-        sfxToggleBtn.addEventListener('click', () => {
-            sfxEnabled = !sfxEnabled;
-            sfxToggleLabel.textContent = sfxEnabled ? 'SFX: On' : 'SFX: Off';
-            sfxToggleIcon.setAttribute('data-lucide', sfxEnabled ? 'volume-2' : 'volume-x');
-            if (!sfxEnabled) {
-                sfxBadge.textContent = '';
-                stopBackgroundWind();
-            } else if (isSpeaking && !isPaused) {
-                startBackgroundWind();
-            }
-            lucide.createIcons();
-        });
-
-        sfxVolumeInput.addEventListener('input', (e) => {
-            sfxVolume = parseFloat(e.target.value) || 0;
-            updateBackgroundWindVolume();
-        });
 
         // ==============================
         // Story Rendering & Font Controls
@@ -691,8 +567,6 @@ Allah told Musa (alaihi salam), “Qarun asked you forty times for forgiveness. 
         function stopTTS() {
             isSpeaking = false;
             isPaused = false;
-            sfxBadge.textContent = '';
-            stopBackgroundWind();
             if (usingMp3Narration) {
                 narrationAudio.pause();
                 narrationAudio.currentTime = 0;
@@ -709,7 +583,7 @@ Allah told Musa (alaihi salam), “Qarun asked you forty times for forgiveness. 
             const story = stories.find(s => s.id === currentStoryId);
             if (!story) return;
 
-            const mp3Url = (MP3_AUDIO_MAP[story.id] || story.audioUrl || '').trim();
+            const mp3Url = (story.audioUrl || MP3_AUDIO_MAP[story.id] || '').trim();
             if (!mp3Url) {
                 showToast('MP3 audio unavailable.');
                 return;
@@ -718,7 +592,6 @@ Allah told Musa (alaihi salam), “Qarun asked you forty times for forgiveness. 
             if (isSpeaking && !isPaused) {
                 isPaused = true;
                 narrationAudio.pause();
-                updateBackgroundWindVolume();
                 updateTTSUI('paused');
                 return;
             }
@@ -726,8 +599,6 @@ Allah told Musa (alaihi salam), “Qarun asked you forty times for forgiveness. 
                 isPaused = false;
                 usingMp3Narration = true;
                 updateTTSUI('playing');
-                startBackgroundWind();
-                updateBackgroundWindVolume();
                 narrationAudio.play().catch(() => showToast('Could not play MP3 audio.'));
                 return;
             }
@@ -751,7 +622,6 @@ Allah told Musa (alaihi salam), “Qarun asked you forty times for forgiveness. 
                 showToast('MP3 audio unavailable.');
             };
             updateTTSUI('playing');
-            startBackgroundWind();
             narrationAudio.play().catch(() => {
                 usingMp3Narration = false;
                 stopTTS();
@@ -823,6 +693,10 @@ Allah told Musa (alaihi salam), “Qarun asked you forty times for forgiveness. 
             document.getElementById('editStoryTitle').value = '';
             document.getElementById('editStoryCollection').value = '1st Collection • Sohbats of Hajja Aminah Adil';
             document.getElementById('editStoryContent').value = '';
+            uploadedAudioDataUrl = '';
+            uploadedAudioFileName = '';
+            if (editStoryAudioFile) editStoryAudioFile.value = '';
+            if (editStoryAudioName) editStoryAudioName.classList.add('hidden');
             storyEditorModal.classList.remove('hidden');
         });
 
@@ -834,6 +708,17 @@ Allah told Musa (alaihi salam), “Qarun asked you forty times for forgiveness. 
             document.getElementById('editStoryTitle').value = story.title;
             document.getElementById('editStoryCollection').value = story.collection || '';
             document.getElementById('editStoryContent').value = story.content;
+            uploadedAudioDataUrl = story.audioUrl || '';
+            uploadedAudioFileName = story.audioFileName || '';
+            if (editStoryAudioFile) editStoryAudioFile.value = '';
+            if (editStoryAudioName) {
+                if (uploadedAudioFileName) {
+                    editStoryAudioName.textContent = `Current: ${uploadedAudioFileName}`;
+                    editStoryAudioName.classList.remove('hidden');
+                } else {
+                    editStoryAudioName.classList.add('hidden');
+                }
+            }
             storyEditorModal.classList.remove('hidden');
         });
 
@@ -851,7 +736,14 @@ Allah told Musa (alaihi salam), “Qarun asked you forty times for forgiveness. 
             if (id) {
                 const idx = stories.findIndex(s => s.id === id);
                 if (idx !== -1) {
-                    stories[idx] = { ...stories[idx], title, collection, content };
+                    stories[idx] = {
+                        ...stories[idx],
+                        title,
+                        collection,
+                        content,
+                        audioUrl: uploadedAudioDataUrl || stories[idx].audioUrl || '',
+                        audioFileName: uploadedAudioFileName || stories[idx].audioFileName || ''
+                    };
                     saveCustomStories();
                     selectStory(id);
                     showToast('Story updated.');
@@ -862,6 +754,8 @@ Allah told Musa (alaihi salam), “Qarun asked you forty times for forgiveness. 
                     title,
                     collection,
                     content,
+                    audioUrl: uploadedAudioDataUrl || '',
+                    audioFileName: uploadedAudioFileName || '',
                     isPreloaded: false
                 };
                 stories.push(newStory);
