@@ -422,7 +422,58 @@ Still to this day Qarun and his two companions continue to sink lower into the e
                 showToast('Could not save stories locally (storage may be full).');
             }
         }
+const SUPABASE_URL = 'https://kennrkdxbdbvhcceyuqrq.supabase.co';
+const SUPABASE_ANON_KEY = sb_publishable_ZqNcg2OI1GJGK9yHOEKUyA_L2QIQAh2;
+const SB_HEADERS = {
+ const SUPABASE_ANON_KEY = 'sb_publishable_ZqNcg2OI1GJGK9yHOEKUyA_L2QIQAh2';
+  Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+  'Content-Type': 'application/json'
+};
 
+async function fetchCloudStories() {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/stories?select=*&order=updated_at.asc`, { headers: SB_HEADERS });
+    if (!res.ok) return [];
+    const rows = await res.json();
+    return Array.isArray(rows) ? rows.map(r => ({
+      id: r.id,
+      title: r.title,
+      collection: r.collection,
+      content: r.content,
+      audioUrl: r.audio_url || '',
+      audioFileName: r.audio_file_name || '',
+      isPreloaded: Boolean(r.is_preloaded)
+    })) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+async function upsertCloudStory(story) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/stories?on_conflict=id`, {
+    method: 'POST',
+    headers: { ...SB_HEADERS, Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({
+      id: story.id,
+      title: story.title,
+      collection: story.collection || '1st Collection • Sohbats of Hajja Aminah Adil',
+      content: story.content,
+      audio_url: story.audioUrl || '',
+      audio_file_name: story.audioFileName || '',
+      is_preloaded: Boolean(story.isPreloaded),
+      updated_at: new Date().toISOString()
+    })
+  });
+  if (!res.ok) throw new Error('Cloud save failed');
+}
+
+async function deleteCloudStory(id) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/stories?id=eq.${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: SB_HEADERS
+  });
+  if (!res.ok) throw new Error('Cloud delete failed');
+}
         let stories = [PRELOADED_STORY, ...loadCustomStories()];
         let currentStoryId = PRELOADED_STORY.id;
         let currentFontSize = 18;
