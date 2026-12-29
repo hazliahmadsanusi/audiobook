@@ -423,13 +423,12 @@ Still to this day Qarun and his two companions continue to sink lower into the e
             }
         }
 const SUPABASE_URL = 'https://kennrkdxbdbvhcceyuqrq.supabase.co';
-const SUPABASE_ANON_KEY = sb_publishable_ZqNcg2OI1GJGK9yHOEKUyA_L2QIQAh2;
+const SUPABASE_ANON_KEY = 'sb_publishable_ZqNcg2OI1GJGK9yHOEKUyA_L2QIQAh2';
 const SB_HEADERS = {
- const SUPABASE_ANON_KEY = 'sb_publishable_ZqNcg2OI1GJGK9yHOEKUyA_L2QIQAh2';
-  Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-  'Content-Type': 'application/json'
+    apikey: SUPABASE_ANON_KEY,
+    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+    'Content-Type': 'application/json'
 };
-
 async function fetchCloudStories() {
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/stories?select=*&order=updated_at.asc`, { headers: SB_HEADERS });
