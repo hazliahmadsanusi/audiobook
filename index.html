@@ -1,1 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Scent of Saintliness</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Serif Manuscript Palette -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ivory: '#FAF7F0',
+                        parchment: '#F2ECE1',
+                        emeraldDeep: '#12372A',
+                        emeraldLight: '#1E4D3B',
+                        goldAntique: '#B88B4A',
+                        goldLight: '#D4B07A',
+                        ink: '#2C2A27',
+                        inkMuted: '#5C574F'
+                    },
+                    fontFamily: {
+                        display: ['"Playfair Display"', 'Georgia', 'serif'],
+                        accent: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        body: ['"Lora"', 'Georgia', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF7F0;
+            color: #2C2A27;
+            font-family: 'Lora', Georgia, serif;
+            background-image: radial-gradient(rgba(184, 139, 74, 0.08) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+        .active-paragraph {
+            background-color: rgba(184, 139, 74, 0.14);
+            border-left: 3px solid #B88B4A;
+            padding-left: 1rem;
+            padding-top: 0.45rem;
+            padding-bottom: 0.45rem;
+            margin-left: -1rem;
+            border-radius: 0.375rem;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F2ECE1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #B88B4A;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #12372A;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
 
+    <!-- Header -->
+    <header class="bg-emeraldDeep text-ivory border-b-2 border-goldAntique/60 shadow-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full border border-goldAntique bg-emeraldLight flex items-center justify-center shrink-0">
+                    <i data-lucide="book-open" class="w-5 h-5 text-goldLight"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-display text-xl sm:text-2xl font-semibold tracking-wide truncate text-ivory">
+                        A Scent of Saintliness
+                    </h1>
+                    <p class="font-accent text-xs sm:text-sm text-goldLight tracking-wider truncate">
+                        1st Collection • Sohbats of Hajja Aminah Adil (Source: www.saltanat.org)
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="btnAdminLogin" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emeraldLight hover:bg-goldAntique/20 border border-goldAntique/50 text-goldLight text-xs sm:text-sm font-medium transition-colors cursor-pointer">
+                    <i data-lucide="shield" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline" id="adminBtnLabel">Admin Login</span>
+                </button>
+                <button id="btnAddStory" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-goldAntique hover:bg-goldLight text-emeraldDeep text-xs sm:text-sm font-semibold transition-colors cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Add Story</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Sidebar: Collection / Story List -->
+        <aside class="lg:col-span-4 space-y-4">
+            <div class="bg-parchment/70 border border-goldAntique/30 rounded-2xl p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-goldAntique/20">
+                    <h2 class="font-display text-lg font-semibold text-emeraldDeep flex items-center gap-2">
+                        <i data-lucide="library" class="w-4 h-4 text-goldAntique"></i>
+                        <span>Collection</span>
+                    </h2>
+                    <span id="storyCountBadge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-emeraldDeep/10 text-emeraldDeep">1</span>
+                </div>
+                <div id="storyList" class="space-y-2">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Reader Column -->
+        <section class="lg:col-span-8 space-y-5">
+
+            <!-- Sticky Text-to-Speech (TTS) Audio Player -->
+            <div class="sticky top-2 z-30 bg-ivory/95 backdrop-blur-md border border-goldAntique/40 rounded-2xl shadow-lg p-3.5 sm:p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <!-- Playback Buttons & Status -->
+                    <div class="flex items-center gap-2.5">
+                        <button id="ttsPlayPause" class="flex items-center justify-center w-11 h-11 rounded-full bg-emeraldDeep hover:bg-emeraldLight text-ivory transition-all shadow-md cursor-pointer" title="Play / Pause Reading">
+                            <i id="ttsPlayIcon" data-lucide="play" class="w-5 h-5 ml-0.5"></i>
+                        </button>
+                        <button id="ttsStop" class="flex items-center justify-center w-9 h-9 rounded-full bg-parchment hover:bg-goldAntique/20 text-emeraldDeep border border-goldAntique/30 transition-all cursor-pointer" title="Stop Reading">
+                            <i data-lucide="square" class="w-4 h-4"></i>
+                        </button>
+                        <div class="ml-1 min-w-0">
+                            <div id="ttsStatus" class="text-xs font-semibold uppercase tracking-wider text-goldAntique flex items-center gap-1.5">
+                                <span id="ttsIndicator" class="w-2 h-2 rounded-full bg-emeraldDeep/30 inline-block"></span>
+                                <span id="ttsStatusText">Ready to Read</span>
+                            </div>
+                            <div id="ttsCurrentTitle" class="text-sm font-medium text-emeraldDeep truncate max-w-[180px] sm:max-w-[260px]">
+                                Musa (alaihi salam)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Voice, Speed & Font Controls -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="ttsRateSelect" class="text-xs bg-parchment border border-goldAntique/30 rounded-lg px-2 py-1.5 text-emeraldDeep focus:outline-none focus:ring-1 focus:ring-goldAntique" title="Reading Speed">
+                            <option value="0.75">0.75x</option>
+                            <option value="0.9">0.9x</option>
+                            <option value="0.95" selected>0.95x</option>
+                            <option value="1">1.0x</option>
+                            <option value="1.15">1.15x</option>
+                            <option value="1.25">1.25x</option>
+                            <option value="1.5">1.5x</option>
+                        </select>
+                        <div class="inline-flex items-center rounded-lg border border-goldAntique/30 overflow-hidden bg-parchment">
+                            <button id="fontDec" class="px-2 py-1.5 text-xs font-semibold text-emeraldDeep hover:bg-goldAntique/20 cursor-pointer" title="Decrease Font Size">A-</button>
+                            <button id="fontInc" class="px-2 py-1.5 text-xs font-semibold text-emeraldDeep hover:bg-goldAntique/20 border-l border-goldAntique/20 cursor-pointer" title="Increase Font Size">A+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full h-1.5 bg-parchment rounded-full overflow-hidden">
+                    <div id="ttsProgressBar" class="h-full bg-gradient-to-r from-emeraldDeep to-goldAntique w-0 transition-all duration-300"></div>
+                </div>
+            </div>
+
+            <!-- Story Reader Card -->
+            <article class="bg-ivory border border-goldAntique/30 rounded-2xl shadow-sm p-6 sm:p-8 md:p-10">
+                <div class="flex flex-wrap items-start justify-between gap-4 mb-6 pb-5 border-b border-goldAntique/25">
+                    <div>
+                        <p id="readerCollection" class="text-xs uppercase tracking-[0.18em] text-goldAntique font-semibold mb-1.5">
+                            1st Collection • Sohbats of Hajja Aminah Adil
+                        </p>
+                        <h2 id="readerTitle" class="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-emeraldDeep leading-tight">
+                            Musa (alaihi salam)
+                        </h2>
+                        <p class="mt-2 text-xs text-inkMuted flex items-center gap-2">
+                            <i data-lucide="clock" class="w-3.5 h-3.5 text-goldAntique"></i>
+                            <span id="readerReadTime">7 min read</span>
+                        </p>
+                    </div>
+                    <!-- Admin Edit/Delete Controls (visible for custom stories when logged in) -->
+                    <div id="readerAdminActions" class="hidden items-center gap-2">
+                        <button id="btnEditCurrent" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-parchment hover:bg-goldAntique/20 text-emeraldDeep border border-goldAntique/30 text-xs font-medium cursor-pointer">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            <span>Edit</span>
+                        </button>
+                        <button id="btnDeleteCurrent" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-medium cursor-pointer">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <span>Delete</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Story Content Paragraphs -->
+                <div id="readerContent" class="space-y-5 text-ink leading-[1.9] text-base sm:text-lg font-body">
+                    <!-- Populated dynamically -->
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 bg-parchment border-t border-goldAntique/30 py-6 text-center text-xs text-inkMuted">
+        <div class="max-w-6xl mx-auto px-4 space-y-1">
+            <p class="font-accent text-base text-emeraldDeep font-semibold">A Scent of Saintliness</p>
+            <p>1st Collection • Sohbats of Hajja Aminah Adil (Source: www.saltanat.org)</p>
+            <p class="pt-1">
+                <button type="button" id="openBankingModalBtn" class="underline decoration-goldAntique/70 underline-offset-4 text-emeraldDeep hover:text-goldAntique transition-colors cursor-pointer">
+                    Show some love if you enjoy this—buy me coffee.
+                </button>
+            </p>
+            <p class="pt-1 text-[11px] text-inkMuted">Visitor No. <span id="visitorCount" class="font-semibold text-emeraldDeep">1</span></p>
+        </div>
+    </footer>
+
+    <!-- Banking Account Details Modal -->
+    <div id="bankingModal" class="hidden fixed inset-0 z-50 bg-emeraldDeep/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-ivory border border-goldAntique/40 rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4 text-left">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-xl font-bold text-emeraldDeep">Banking Account Details</h3>
+                <button type="button" id="closeBankingModal" class="text-inkMuted hover:text-emeraldDeep cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="bg-parchment/80 border border-goldAntique/30 rounded-xl p-4 space-y-2">
+                <div class="text-xs uppercase tracking-wider text-goldAntique font-semibold">Bank</div>
+                <div class="text-sm font-semibold text-emeraldDeep">Maybank</div>
+                <div class="text-xs uppercase tracking-wider text-goldAntique font-semibold pt-1">Account No.</div>
+                <div class="flex items-center justify-between gap-2">
+                    <span id="maybankAccountNo" class="text-base font-mono font-semibold text-ink tracking-wide">114253424464</span>
+                    <button type="button" id="copyAccountBtn" class="px-3 py-1.5 rounded-lg bg-emeraldDeep hover:bg-emeraldLight text-ivory text-xs font-medium cursor-pointer">
+                        Copy
+                    </button>
+                </div>
+            </div>
+            <div class="flex justify-end">
+                <button type="button" id="closeBankingFooterBtn" class="px-4 py-2 rounded-lg bg-parchment text-emeraldDeep text-xs font-medium hover:bg-goldAntique/20 cursor-pointer">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-emeraldDeep/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-ivory border border-goldAntique/40 rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-xl font-bold text-emeraldDeep">Admin Login</h3>
+                <button id="closeLoginModal" class="text-inkMuted hover:text-emeraldDeep cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-inkMuted">Sign in to add, edit, or delete stories in this browser.</p>
+            <form id="adminLoginForm" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-emeraldDeep mb-1">Username</label>
+                    <input type="text" id="loginUsername" class="w-full px-3 py-2 rounded-lg bg-parchment border border-goldAntique/30 text-sm focus:outline-none focus:ring-1 focus:ring-goldAntique" placeholder="admin" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-emeraldDeep mb-1">Password</label>
+                    <input type="password" id="loginPassword" class="w-full px-3 py-2 rounded-lg bg-parchment border border-goldAntique/30 text-sm focus:outline-none focus:ring-1 focus:ring-goldAntique" placeholder="••••••••" required>
+                </div>
+                <p id="loginError" class="hidden text-xs text-red-600 font-medium"></p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" id="cancelLoginBtn" class="px-4 py-2 rounded-lg bg-parchment text-emeraldDeep text-xs font-medium hover:bg-goldAntique/20 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-emeraldDeep text-ivory text-xs font-semibold hover:bg-emeraldLight cursor-pointer">Sign In</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add / Edit Story Modal -->
+    <div id="storyEditorModal" class="hidden fixed inset-0 z-50 bg-emeraldDeep/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-ivory border border-goldAntique/40 rounded-2xl shadow-2xl w-full max-w-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="editorModalTitle" class="font-display text-xl font-bold text-emeraldDeep">Add New Story</h3>
+                <button id="closeEditorModal" class="text-inkMuted hover:text-emeraldDeep cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="storyEditorForm" class="space-y-4">
+                <input type="hidden" id="editStoryId">
+                <div>
+                    <label class="block text-xs font-semibold text-emeraldDeep mb-1">Story Title</label>
+                    <input type="text" id="editStoryTitle" class="w-full px-3 py-2 rounded-lg bg-parchment border border-goldAntique/30 text-sm focus:outline-none focus:ring-1 focus:ring-goldAntique" placeholder="e.g., Second Sohbah: ..." required>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-emeraldDeep mb-1">Collection Subtitle</label>
+                    <input type="text" id="editStoryCollection" class="w-full px-3 py-2 rounded-lg bg-parchment border border-goldAntique/30 text-sm focus:outline-none focus:ring-1 focus:ring-goldAntique" value="1st Collection • Sohbats of Hajja Aminah Adil">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-emeraldDeep mb-1">Story Content (separate paragraphs with a blank line)</label>
+                    <textarea id="editStoryContent" rows="10" class="w-full px-3 py-2 rounded-lg bg-parchment border border-goldAntique/30 text-sm leading-relaxed focus:outline-none focus:ring-1 focus:ring-goldAntique" placeholder="Write or paste the story here..." required></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-emeraldDeep mb-1">Upload Story Audio (optional MP3 / audio file)</label>
+                    <input type="file" id="editStoryAudioFile" accept="audio/*" class="w-full text-xs text-inkMuted file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-goldAntique/30 file:text-xs file:font-medium file:bg-parchment file:text-emeraldDeep hover:file:bg-goldAntique/20 cursor-pointer">
+                    <p id="editStoryAudioName" class="text-[11px] text-inkMuted mt-1 hidden"></p>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" id="cancelEditorBtn" class="px-4 py-2 rounded-lg bg-parchment text-emeraldDeep text-xs font-medium hover:bg-goldAntique/20 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-emeraldDeep text-ivory text-xs font-semibold hover:bg-emeraldLight cursor-pointer">Save Story</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal (No native confirm()) -->
+    <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-emeraldDeep/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-ivory border border-goldAntique/40 rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
+            <h3 class="font-display text-lg font-bold text-emeraldDeep">Delete Story?</h3>
+            <p class="text-sm text-inkMuted">Are you sure you want to remove this story from your collection?</p>
+            <div class="flex justify-end gap-2">
+                <button id="cancelDeleteBtn" class="px-4 py-2 rounded-lg bg-parchment text-emeraldDeep text-xs font-medium hover:bg-goldAntique/20 cursor-pointer">Cancel</button>
+                <button id="confirmDeleteBtn" class="px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 cursor-pointer">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-emeraldDeep text-ivory border border-goldAntique/50 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium"></div>
+
+    <script>
+        // ==============================
+        // Story Data, State & Helpers
+        // ==============================
+        const STORAGE_KEY = 'scent_of_saintliness_custom_stories_v1';
+        const MP3_AUDIO_MAP = {
+            'musa-as-1': './musa-as-1.mp3'
+        };
+
+        const PRELOADED_STORY = {
+            id: 'musa-as-1',
+            title: 'Musa (alaihi salam)',
+            collection: '1st Collection • Sohbats of Hajja Aminah Adil',
+            isPreloaded: true,
+            content: `When Musa (alaihi salam) went up Mount Sinai, he told his people he would be gone for 40 days. But the Bani Israel in those days counted the day as one and the night also as one. So they reached 40 days in half the time, and they thought that because of their sins their Prophet had been taken away from them.
+
+Earlier when Musa (alaihi salam) had led them out of Egypt they had crossed the Red Sea safely by Allah's permission. Pharaoh and his armies following behind them had been drowned when the sea closed back over them. All the soldiers with their armor, their weapons, their gold and silver, all were covered by the sea.
+
+The law of the Jews forbids them from taking the spoils of war. The weapons and artifacts that washed up onto the shore had to be destroyed by burning. This left only a molten mass of the metals from which they were made.
+
+There was a man called Samiri, a companion of the Prophet Musa (alaihi salam). At the time when Samiri was a child, Pharaoh had ordered the killing of all the boys of the Bani Israel. Samiri's parents sent him into the desert to protect him from Pharaoh. Jibrail (alaihi salam) would come and suckle these small sons of the Bani Israel with his wings.
+
+Because of this Samiri was very familiar with the Archangel, and unlike most people, he could see Jibrail (alaihi salam) riding the horse of life when he came to visit Musa (alaihi salam). Samiri gathered the sand from the hoof print of this horse and hid it in his jubba.
+
+Samiri made his living as a goldsmith. He took the melted gold from Pharaoh's army and mixed it with the sand from the footprint of the horse of life, and fashioned a statue of a golden calf that moved and talked because of the power of that sand.
+
+The Bani Israel were always asking for a god-idol to worship just as their neighbors had. Samiri told them that their Prophet Musa (alaihi salam) had forgotten to give them their idol, and so now he would give them this calf to be their god.`
+        };
+
+        function loadCustomStories() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveCustomStories() {
+            try {
+                const custom = stories.filter(s => !s.isPreloaded);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(custom));
+            } catch (e) {
+                showToast('Could not save stories locally (storage may be full).');
+            }
+        }
+
+        let stories = [PRELOADED_STORY, ...loadCustomStories()];
+        let currentStoryId = PRELOADED_STORY.id;
+        let currentFontSize = 18;
+        let isAdmin = false;
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function calcReadTime(text) {
+            const words = String(text || '').trim().split(/\s+/).filter(Boolean).length;
+            const mins = Math.max(1, Math.ceil(words / 200));
+            return `${mins} min read`;
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        // ==============================
+        // Story Audio Upload Helper
+        // ==============================
+        let uploadedAudioDataUrl = '';
+        let uploadedAudioFileName = '';
+        const editStoryAudioFile = document.getElementById('editStoryAudioFile');
+        const editStoryAudioName = document.getElementById('editStoryAudioName');
+
+        if (editStoryAudioFile) {
+            editStoryAudioFile.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) {
+                    uploadedAudioDataUrl = '';
+                    uploadedAudioFileName = '';
+                    if (editStoryAudioName) editStoryAudioName.classList.add('hidden');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => {
+                    uploadedAudioDataUrl = String(reader.result || '');
+                    uploadedAudioFileName = file.name;
+                    if (editStoryAudioName) {
+                        editStoryAudioName.textContent = `Selected: ${file.name}`;
+                        editStoryAudioName.classList.remove('hidden');
+                    }
+                };
+                reader.onerror = () => {
+                    showToast('Could not read audio file.');
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ==============================
+        // Story Rendering & Font Controls
+        // ==============================
+        const storyListEl = document.getElementById('storyList');
+        const storyCountBadge = document.getElementById('storyCountBadge');
+        const readerCollection = document.getElementById('readerCollection');
+        const readerTitle = document.getElementById('readerTitle');
+        const readerReadTime = document.getElementById('readerReadTime');
+        const readerContent = document.getElementById('readerContent');
+        const readerAdminActions = document.getElementById('readerAdminActions');
+        const ttsCurrentTitle = document.getElementById('ttsCurrentTitle');
+
+        function renderStoryList() {
+            storyCountBadge.textContent = String(stories.length);
+            storyListEl.innerHTML = stories.map(story => {
+                const isActive = story.id === currentStoryId;
+                return `
+                    <button type="button" data-story-id="${escapeHtml(story.id)}"
+                        class="w-full text-left px-3.5 py-2.5 rounded-xl border transition-all cursor-pointer ${
+                            isActive
+                                ? 'bg-emeraldDeep text-ivory border-emeraldDeep shadow-sm'
+                                : 'bg-ivory/80 hover:bg-ivory text-ink border-goldAntique/25'
+                        }">
+                        <div class="font-display font-semibold text-sm leading-snug">${escapeHtml(story.title)}</div>
+                        <div class="text-[11px] mt-0.5 ${isActive ? 'text-goldLight' : 'text-inkMuted'} truncate">
+                            ${escapeHtml(story.collection || 'Sohbats of Hajja Aminah Adil')}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            storyListEl.querySelectorAll('[data-story-id]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-story-id');
+                    if (id !== currentStoryId) {
+                        selectStory(id);
+                    }
+                });
+            });
+        }
+
+        function selectStory(id) {
+            const story = stories.find(s => s.id === id) || stories[0];
+            if (!story) return;
+            stopTTS();
+            currentStoryId = story.id;
+
+            readerCollection.textContent = story.collection || '1st Collection • Sohbats of Hajja Aminah Adil';
+            readerTitle.textContent = story.title;
+            ttsCurrentTitle.textContent = story.title;
+            readerReadTime.textContent = calcReadTime(story.content);
+
+            const paragraphs = story.content
+                .split(/\n\s*\n/)
+                .map(p => p.trim())
+                .filter(Boolean);
+
+            readerContent.style.fontSize = `${currentFontSize}px`;
+            readerContent.innerHTML = paragraphs
+                .map((p, idx) => `<p data-p-index="${idx}" class="transition-all duration-300">${escapeHtml(p)}</p>`)
+                .join('');
+
+            if (isAdmin && !story.isPreloaded) {
+                readerAdminActions.classList.remove('hidden');
+                readerAdminActions.classList.add('flex');
+            } else {
+                readerAdminActions.classList.add('hidden');
+                readerAdminActions.classList.remove('flex');
+            }
+
+            renderStoryList();
+        }
+
+        document.getElementById('fontDec').addEventListener('click', () => {
+            currentFontSize = Math.max(14, currentFontSize - 2);
+            readerContent.style.fontSize = `${currentFontSize}px`;
+        });
+        document.getElementById('fontInc').addEventListener('click', () => {
+            currentFontSize = Math.min(26, currentFontSize + 2);
+            readerContent.style.fontSize = `${currentFontSize}px`;
+        });
+
+        // ==============================
+        // Text-to-Speech (TTS) Engine
+        // ==============================
+        const narrationAudio = new Audio();
+        narrationAudio.preload = 'none';
+        let usingMp3Narration = false;
+        const ttsPlayPauseBtn = document.getElementById('ttsPlayPause');
+        const ttsPlayIcon = document.getElementById('ttsPlayIcon');
+        const ttsStopBtn = document.getElementById('ttsStop');
+        const ttsRateSelect = document.getElementById('ttsRateSelect');
+        const ttsProgressBar = document.getElementById('ttsProgressBar');
+        const ttsStatusText = document.getElementById('ttsStatusText');
+        const ttsIndicator = document.getElementById('ttsIndicator');
+
+        let isSpeaking = false;
+        let isPaused = false;
+
+        function highlightActiveParagraph(index) {
+            readerContent.querySelectorAll('p').forEach(p => p.classList.remove('active-paragraph'));
+            if (index > 0) {
+                const target = readerContent.querySelector(`p[data-p-index="${index - 1}"]`);
+                if (target) {
+                    target.classList.add('active-paragraph');
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+
+        function updateTTSUI(state) {
+            if (state === 'playing') {
+                ttsPlayIcon.setAttribute('data-lucide', 'pause');
+                ttsStatusText.textContent = 'Reading Aloud';
+                ttsIndicator.className = 'w-2 h-2 rounded-full bg-emeraldDeep animate-pulse inline-block';
+            } else if (state === 'paused') {
+                ttsPlayIcon.setAttribute('data-lucide', 'play');
+                ttsStatusText.textContent = 'Paused';
+                ttsIndicator.className = 'w-2 h-2 rounded-full bg-goldAntique inline-block';
+            } else {
+                ttsPlayIcon.setAttribute('data-lucide', 'play');
+                ttsStatusText.textContent = 'Ready to Read';
+                ttsIndicator.className = 'w-2 h-2 rounded-full bg-emeraldDeep/30 inline-block';
+                ttsProgressBar.style.width = '0%';
+                highlightActiveParagraph(-1);
+            }
+            lucide.createIcons();
+        }
+
+        function stopTTS() {
+            isSpeaking = false;
+            isPaused = false;
+            if (usingMp3Narration) {
+                narrationAudio.pause();
+                narrationAudio.currentTime = 0;
+                usingMp3Narration = false;
+            }
+            updateTTSUI('idle');
+        }
+
+        ttsRateSelect.addEventListener('change', () => {
+            narrationAudio.playbackRate = parseFloat(ttsRateSelect.value) || 0.95;
+        });
+
+        ttsPlayPauseBtn.addEventListener('click', () => {
+            const story = stories.find(s => s.id === currentStoryId);
+            if (!story) return;
+
+            const mp3Url = (story.audioUrl || MP3_AUDIO_MAP[story.id] || '').trim();
+            if (!mp3Url) {
+                showToast('MP3 audio unavailable.');
+                return;
+            }
+
+            if (isSpeaking && !isPaused) {
+                isPaused = true;
+                narrationAudio.pause();
+                updateTTSUI('paused');
+                return;
+            }
+            if (isSpeaking && isPaused && usingMp3Narration) {
+                isPaused = false;
+                usingMp3Narration = true;
+                updateTTSUI('playing');
+                narrationAudio.play().catch(() => showToast('Could not play MP3 audio.'));
+                return;
+            }
+
+            stopTTS();
+            usingMp3Narration = true;
+            isSpeaking = true;
+            isPaused = false;
+            narrationAudio.src = mp3Url;
+            narrationAudio.playbackRate = parseFloat(ttsRateSelect.value) || 0.95;
+            narrationAudio.ontimeupdate = () => {
+                if (narrationAudio.duration > 0) {
+                    const pct = Math.min(100, Math.round((narrationAudio.currentTime / narrationAudio.duration) * 100));
+                    ttsProgressBar.style.width = `${pct}%`;
+                }
+            };
+            narrationAudio.onended = () => stopTTS();
+            narrationAudio.onerror = () => {
+                usingMp3Narration = false;
+                stopTTS();
+                showToast('MP3 audio unavailable.');
+            };
+            updateTTSUI('playing');
+            narrationAudio.play().catch(() => {
+                usingMp3Narration = false;
+                stopTTS();
+                showToast('MP3 audio unavailable.');
+            });
+        });
+
+        ttsStopBtn.addEventListener('click', stopTTS);
+
+        // ==============================
+        // Admin Auth & Story CRUD
+        // ==============================
+        const btnAdminLogin = document.getElementById('btnAdminLogin');
+        const adminBtnLabel = document.getElementById('adminBtnLabel');
+        const btnAddStory = document.getElementById('btnAddStory');
+        const adminLoginModal = document.getElementById('adminLoginModal');
+        const adminLoginForm = document.getElementById('adminLoginForm');
+        const loginError = document.getElementById('loginError');
+
+        const storyEditorModal = document.getElementById('storyEditorModal');
+        const storyEditorForm = document.getElementById('storyEditorForm');
+        const editorModalTitle = document.getElementById('editorModalTitle');
+        const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+
+        function setAdminState(loggedIn) {
+            isAdmin = loggedIn;
+            adminBtnLabel.textContent = isAdmin ? 'Logout Admin' : 'Admin Login';
+            if (isAdmin) {
+                btnAddStory.classList.remove('hidden');
+                btnAddStory.classList.add('inline-flex');
+            } else {
+                btnAddStory.classList.add('hidden');
+                btnAddStory.classList.remove('inline-flex');
+            }
+            selectStory(currentStoryId);
+        }
+
+        btnAdminLogin.addEventListener('click', () => {
+            if (isAdmin) {
+                setAdminState(false);
+                showToast('Logged out of Admin mode.');
+            } else {
+                loginError.classList.add('hidden');
+                adminLoginModal.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('closeLoginModal').addEventListener('click', () => adminLoginModal.classList.add('hidden'));
+        document.getElementById('cancelLoginBtn').addEventListener('click', () => adminLoginModal.classList.add('hidden'));
+
+        adminLoginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = document.getElementById('loginUsername').value.trim();
+            const pass = document.getElementById('loginPassword').value.trim();
+            if (user === 'admin' && pass === 'saintliness') {
+                adminLoginModal.classList.add('hidden');
+                adminLoginForm.reset();
+                setAdminState(true);
+                showToast('Welcome, Admin! You can now add or edit stories.');
+            } else {
+                loginError.textContent = 'Invalid credentials. Try admin / saintliness.';
+                loginError.classList.remove('hidden');
+            }
+        });
+
+        btnAddStory.addEventListener('click', () => {
+            editorModalTitle.textContent = 'Add New Story';
+            document.getElementById('editStoryId').value = '';
+            document.getElementById('editStoryTitle').value = '';
+            document.getElementById('editStoryCollection').value = '1st Collection • Sohbats of Hajja Aminah Adil';
+            document.getElementById('editStoryContent').value = '';
+            uploadedAudioDataUrl = '';
+            uploadedAudioFileName = '';
+            if (editStoryAudioFile) editStoryAudioFile.value = '';
+            if (editStoryAudioName) editStoryAudioName.classList.add('hidden');
+            storyEditorModal.classList.remove('hidden');
+        });
+
+        document.getElementById('btnEditCurrent').addEventListener('click', () => {
+            const story = stories.find(s => s.id === currentStoryId);
+            if (!story || story.isPreloaded) return;
+            editorModalTitle.textContent = 'Edit Story';
+            document.getElementById('editStoryId').value = story.id;
+            document.getElementById('editStoryTitle').value = story.title;
+            document.getElementById('editStoryCollection').value = story.collection || '';
+            document.getElementById('editStoryContent').value = story.content;
+            uploadedAudioDataUrl = story.audioUrl || '';
+            uploadedAudioFileName = story.audioFileName || '';
+            if (editStoryAudioFile) editStoryAudioFile.value = '';
+            if (editStoryAudioName) {
+                if (uploadedAudioFileName) {
+                    editStoryAudioName.textContent = `Current: ${uploadedAudioFileName}`;
+                    editStoryAudioName.classList.remove('hidden');
+                } else {
+                    editStoryAudioName.classList.add('hidden');
+                }
+            }
+            storyEditorModal.classList.remove('hidden');
+        });
+
+        document.getElementById('closeEditorModal').addEventListener('click', () => storyEditorModal.classList.add('hidden'));
+        document.getElementById('cancelEditorBtn').addEventListener('click', () => storyEditorModal.classList.add('hidden'));
+
+        storyEditorForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editStoryId').value;
+            const title = document.getElementById('editStoryTitle').value.trim();
+            const collection = document.getElementById('editStoryCollection').value.trim();
+            const content = document.getElementById('editStoryContent').value.trim();
+            if (!title || !content) return;
+
+            if (id) {
+                const idx = stories.findIndex(s => s.id === id);
+                if (idx !== -1) {
+                    stories[idx] = {
+                        ...stories[idx],
+                        title,
+                        collection,
+                        content,
+                        audioUrl: uploadedAudioDataUrl || stories[idx].audioUrl || '',
+                        audioFileName: uploadedAudioFileName || stories[idx].audioFileName || ''
+                    };
+                    saveCustomStories();
+                    selectStory(id);
+                    showToast('Story updated.');
+                }
+            } else {
+                const newStory = {
+                    id: 'story-' + Date.now(),
+                    title,
+                    collection,
+                    content,
+                    audioUrl: uploadedAudioDataUrl || '',
+                    audioFileName: uploadedAudioFileName || '',
+                    isPreloaded: false
+                };
+                stories.push(newStory);
+                saveCustomStories();
+                selectStory(newStory.id);
+                showToast('New story added.');
+            }
+            storyEditorModal.classList.add('hidden');
+        });
+
+        document.getElementById('btnDeleteCurrent').addEventListener('click', () => {
+            deleteConfirmModal.classList.remove('hidden');
+        });
+        document.getElementById('cancelDeleteBtn').addEventListener('click', () => deleteConfirmModal.classList.add('hidden'));
+        document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+            stories = stories.filter(s => s.id !== currentStoryId || s.isPreloaded);
+            saveCustomStories();
+            deleteConfirmModal.classList.add('hidden');
+            selectStory(PRELOADED_STORY.id);
+            showToast('Story deleted.');
+        });
+
+        // Initial Render
+        function updateVisitorCount() {
+            const VISITOR_KEY = 'scent_of_saintliness_visitor_no_v1';
+            let count = 1;
+            try {
+                const current = parseInt(localStorage.getItem(VISITOR_KEY) || '0', 10);
+                count = (Number.isFinite(current) && current >= 0 ? current : 0) + 1;
+                localStorage.setItem(VISITOR_KEY, String(count));
+            } catch (e) {
+                console.warn('Could not update visitor counter', e);
+            }
+            const el = document.getElementById('visitorCount');
+            if (el) el.textContent = count.toLocaleString();
+        }
+
+        updateVisitorCount();
+
+        const bankingModal = document.getElementById('bankingModal');
+        const openBankingModalBtn = document.getElementById('openBankingModalBtn');
+        const closeBankingModal = document.getElementById('closeBankingModal');
+        const closeBankingFooterBtn = document.getElementById('closeBankingFooterBtn');
+        const copyAccountBtn = document.getElementById('copyAccountBtn');
+
+        if (openBankingModalBtn && bankingModal) {
+            openBankingModalBtn.addEventListener('click', () => bankingModal.classList.remove('hidden'));
+        }
+        if (closeBankingModal && bankingModal) {
+            closeBankingModal.addEventListener('click', () => bankingModal.classList.add('hidden'));
+        }
+        if (closeBankingFooterBtn && bankingModal) {
+            closeBankingFooterBtn.addEventListener('click', () => bankingModal.classList.add('hidden'));
+        }
+        if (copyAccountBtn) {
+            copyAccountBtn.addEventListener('click', () => {
+                const accText = document.getElementById('maybankAccountNo')?.textContent?.trim() || '114253424464';
+                const tempInput = document.createElement('input');
+                tempInput.value = accText;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Maybank account number copied.');
+                } catch (err) {
+                    showToast('Could not copy automatically.');
+                }
+                document.body.removeChild(tempInput);
+            });
+        }
+
+        selectStory(PRELOADED_STORY.id);
+        lucide.createIcons();
+    </script>
+</body>
+</html>
