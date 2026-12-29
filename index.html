@@ -69,6 +69,7 @@
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
+
     <!-- Header -->
     <header class="bg-emeraldDeep text-ivory border-b-2 border-goldAntique/60 shadow-md">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
@@ -100,6 +101,7 @@
 
     <!-- Main Layout -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
         <!-- Sidebar: Collection / Story List -->
         <aside class="lg:col-span-4 space-y-4">
             <div class="bg-parchment/70 border border-goldAntique/30 rounded-2xl p-4 shadow-sm">
@@ -118,6 +120,7 @@
 
         <!-- Reader Column -->
         <section class="lg:col-span-8 space-y-5">
+
             <!-- Sticky Text-to-Speech (TTS) Audio Player -->
             <div class="sticky top-2 z-30 bg-ivory/95 backdrop-blur-md border border-goldAntique/40 rounded-2xl shadow-lg p-3.5 sm:p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -325,8 +328,567 @@
     <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-emeraldDeep text-ivory border border-goldAntique/50 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium"></div>
 
     <script>
-    // ==============================
-    // Story Data, State & Helpers
-    // ==============================
-    const STORAGE_KEY = 'scent_of_saintliness_custom_stories_v1';
-    const MP3_AUDIO_MAP = { 'musa-as-1': 'Scwent.mp3' };
+        // ==============================
+        // Story Data, State & Helpers
+        // ==============================
+        const STORAGE_KEY = 'scent_of_saintliness_custom_stories_v1';
+        const MP3_AUDIO_MAP = {
+            'musa-as-1': 'Scwent.mp3'
+        };
+
+        const PRELOADED_STORY = {
+            id: 'musa-as-1',
+            title: 'Musa (alaihi salam)',
+            collection: '1st Collection • Sohbats of Hajja Aminah Adil',
+            isPreloaded: true,
+            content: `When Musa - alaihi salam went up Mount Sinai he told his people he would be gone for forty days. But the Bani Israil in those days counted the day as one and the night also as one. So they reached forty days in half the time and they thought that because of their sins their prophet had been taken away from them.
+
+Earlier when Musa - alaihi salam had led them out of Egypt they had crossed the Red Sea safely by Allah’s permission. Pharaoh and his armies following behind them had been drowned when the sea closed back over them. All the soldiers with their armor, their weapons, their gold and silver, all were covered by the sea. The law of the Jews forbids them from taking the spoils of war. The weapons and artifacts that washed up onto the shore had to be destroyed by burning. This left only a molten mass of the metals from which they were made.
+
+There was a man called Samiri, a companion of the Prophet Musa - alaihi salam. At the time when Samiri was a child, Pharaoh had ordered the killing of all the boys of the Bani Israil. Samiri ’s parents sent him into the desert to protect him from Pharaoh. Jibrail - alaihi salam would come and suckle these small sons of the Bani Israil with his wings. Because of this Samiri was very familiar with the Archangel and, unlike most people, he could see Jibrail - alaihi salam riding the Horse of Life when he came to visit Musa - alaihi salam. Samiri gathered the sand from the hoof print of this horse and hid it in his jubba. Samiri made his living as a goldsmith. He took the melted gold from pharaoh’s army and mixed it with the sand from the footprint of the Horse of Life and fashioned a statue of a golden calf that moved and talked because of the power of that sand.
+
+The Bani Israil were always asking for a god idol to worship just as their neighbors had. Samiri told them that their prophet Musa - alaihi salam had forgotten to give them their idol and so now he would give them this calf to be their god.
+
+The Bani Israil began to worship this calf and dance around it.
+
+At that time the Bani Israil numbered seventy thousand people. Only twelve thousand did not succumb to worshipping the calf. Sayyidina Harun - alaihi salam went with that twelve thousand to another distant place.
+
+Meanwhile, S. Musa - alaihi salam was in khalwat on Mt. Sinai waiting to be given the Torah. He was so close to Heaven that he could hear the leaves being cut and the scratching of the Divine Pen. There were so many leaves of the Torah that not even seven camels could carry them all.
+
+Jibrail - alaihi salam came to S. Musa - alaihi salam and told him that his people had gone astray and were worshipping a calf. S. Musa - alaihi salam in anger said, “O my Lord. You are the One Who guides and the One Who misguides. It is You Who has misled them. ”
+
+S. Musa - alaihi salam got the Torah and came down to his people. He saw them dancing around the calf. He grabbed Harun - alaihi salam by the beard accusing him of mis leading the people. Harun - alaihi salam explained that, fearing for his life, he had left the people alone.
+
+Musa - alaihi salam then threw the Torah to the ground. Two pages broke and the writing flew away.
+
+“Why didn’t you wait the forty days for me to return?” Musa - alaihi salam asked his people.
+
+“Samiri deceived us, ” they answered. The punishment of Samiri was that from that day to the end of time no one talked to him or came near him.
+
+As for the calf, they burned it, but gold doesn’t burn it only melts. So S. Jibrail - alaihi salam told Musa - alaihi salam to go to the bank of the Nile and gather a grass growing there called, “Kimiya”. This herb would make the gold burn to ashes. Musa - alaihi salam sent his nephew Qarun to collect a handful of this grass but Qarun was greedy and he took a camel load for himself and he hid it. S. Musa - alaihi salam spread the handful of Kimiya on the calf and it burned to ashes.
+
+At that time the law of the Bani Israil required a physical punishment for every breach of the law; they could not just be forgiven as we can be now. Their sins were written by the Divine Will on the foreheads and their doors for all to know. Allah commanded that for the sin of idol worship the twelve thousand who did not worship the calf should kill the fifty-eight thousand who did, and this was accepted by all.
+
+Early in the morning they went out into the desert. The fifty-eight thousand sinners sat in rows and the twelve thousand believers had to kill them, even the members of their families and loved ones. But they could not look into their faces and kill them so from Al lah’s Mercy came a dense cloud that blurred the faces of the sinners enabling the believers to carry out God ’s Orders. From early morning until after ‘Asr the cloud remained. When it cleared there was blood and dead bodies all over the sand.
+
+Musa - alaihi salam cried out to his Lord, “O my Lord, my community is finished. ”
+
+Allah answered him that because all had obeyed the Lord ’s judgment, executioner and executed were all awarded Paradise.
+
+But S. Musa - alaihi salam continued to cry that his community was not as strong they had been before and they were not clean.
+
+Allah then commanded Musa - alaihi salam to throw the ashes of the calf into the Nile and then drink from the water. Those whose hearts were pure would remain men but those whose hearts were tainted would begin to look like cows. In this way they could tell the pure from the impure. They executed the ones who looked like cows and so completely purified the community. However, the result was that all the people drank the water in which the gold had been dissolved and to this day all the Bani Israil have the love of gold in their hearts.
+
+Now Qarun took his camel loaded with Kimiya and began turning everything into gold, even the door step of his house. He bought many white slaves and sent them around the streets dressed in gold to make people envious.
+
+Qarun wanted to be the Prophet. He was jealous of S. Musa - alaihi salam. He wanted the community to be his. He invited the people to his house to eat and drink until even the believers began to gather there. He had so many treasures that seventy camels were not able to carry even the keys to his treasure chests.
+
+S. Musa’s - alaihi salam people had to pay Zakat. They had to pay one out of four, whereas Muslims only have to pay one out of forty.
+
+Musa - alaihi salam asked Qarun for his Zakat. Qarun began to argue and to bargain. Musa - alaihi salam offered him, “Pay one in one hundred, one in one thousand. ” Qarun refused even this. He even got a prostitute to agree to swear that she was pregnant by Musa - alaihi salam.
+
+All the people gathered at Qarun’s house. Qarun invited Musa - alaihi salam to come in and give Sohbet, which he did. Then he invited the people to ask questions. A man asked, “If someone steals what is the punishment?" “We cut off his hand, ” answered Musa - alaihi salam. “If he commits adultery?” “He is stoned, ” Musa - alaihi salam answered.
+
+Then the prostitute appeared and would have given false testimony against Musa - alaihi salam but Allah tied her tongue. Musa - alaihi salam laid his staff on her stomach and the baby spoke and told the name of its real father.
+
+S. Musa - alaihi salam was hot tempered. He asked Al lah to give him power over Qarun as he had given him over P haraoh. He told the people to choose sides. All went with Musa - alaihi salam except two who stayed with Qarun. Musa - alaihi salam ordered the earth to swallow them to their knees. Then Qarun, out of fear, offered to pay his Zakat.
+
+Musa - alaihi salam ordered the earth to swallow him to the waist. Musa - alaihi salam said, “To hell with your Zakat, ” and Qarun then offered half of all his wealth.
+
+“Keep your money, ” said Musa - alaihi salam and ordered the earth to swallow them to the neck. Qarun offered all his money but still Musa - alaihi salam ordered the earth to swallow the three completely.
+
+The people began to talk that now Musa - alaihi salam had all Qarun’s money for himself. So Musa - alaihi salam ordered the earth swallow the treasure as well.
+
+Allah told Musa - alaihi salam, “Qarun asked you forty times for forgiveness. If he had asked me even once I would have forgiven him. ”
+
+Still to this day Qarun and his two companions continue to sink lower into the earth by the order of Saidina Musa  alaihi salam.`
+        };
+
+        function loadCustomStories() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveCustomStories() {
+            try {
+                const custom = stories.filter(s => !s.isPreloaded);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(custom));
+            } catch (e) {
+                showToast('Could not save stories locally (storage may be full).');
+            }
+        }
+
+        let stories = [PRELOADED_STORY, ...loadCustomStories()];
+        let currentStoryId = PRELOADED_STORY.id;
+        let currentFontSize = 18;
+        let isAdmin = false;
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function calcReadTime(text) {
+            const words = String(text || '').trim().split(/\s+/).filter(Boolean).length;
+            const mins = Math.max(1, Math.ceil(words / 200));
+            return `${mins} min read`;
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        // ==============================
+        // Story Audio Upload Helper
+        // ==============================
+        let uploadedAudioDataUrl = '';
+        let uploadedAudioFileName = '';
+        const editStoryAudioFile = document.getElementById('editStoryAudioFile');
+        const editStoryAudioName = document.getElementById('editStoryAudioName');
+
+        if (editStoryAudioFile) {
+            editStoryAudioFile.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) {
+                    uploadedAudioDataUrl = '';
+                    uploadedAudioFileName = '';
+                    if (editStoryAudioName) editStoryAudioName.classList.add('hidden');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => {
+                    uploadedAudioDataUrl = String(reader.result || '');
+                    uploadedAudioFileName = file.name;
+                    if (editStoryAudioName) {
+                        editStoryAudioName.textContent = `Selected: ${file.name}`;
+                        editStoryAudioName.classList.remove('hidden');
+                    }
+                };
+                reader.onerror = () => {
+                    showToast('Could not read audio file.');
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ==============================
+        // Story Rendering & Font Controls
+        // ==============================
+        const storyListEl = document.getElementById('storyList');
+        const storyCountBadge = document.getElementById('storyCountBadge');
+        const readerCollection = document.getElementById('readerCollection');
+        const readerTitle = document.getElementById('readerTitle');
+        const readerReadTime = document.getElementById('readerReadTime');
+        const readerContent = document.getElementById('readerContent');
+        const readerAdminActions = document.getElementById('readerAdminActions');
+        const ttsCurrentTitle = document.getElementById('ttsCurrentTitle');
+
+        function renderStoryList() {
+            storyCountBadge.textContent = String(stories.length);
+            storyListEl.innerHTML = stories.map(story => {
+                const isActive = story.id === currentStoryId;
+                return `
+                    <button type="button" data-story-id="${escapeHtml(story.id)}"
+                        class="w-full text-left px-3.5 py-2.5 rounded-xl border transition-all cursor-pointer ${
+                            isActive
+                                ? 'bg-emeraldDeep text-ivory border-emeraldDeep shadow-sm'
+                                : 'bg-ivory/80 hover:bg-ivory text-ink border-goldAntique/25'
+                        }">
+                        <div class="font-display font-semibold text-sm leading-snug">${escapeHtml(story.title)}</div>
+                        <div class="text-[11px] mt-0.5 ${isActive ? 'text-goldLight' : 'text-inkMuted'} truncate">
+                            ${escapeHtml(story.collection || 'Sohbats of Hajja Aminah Adil')}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            storyListEl.querySelectorAll('[data-story-id]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-story-id');
+                    if (id !== currentStoryId) {
+                        selectStory(id);
+                    }
+                });
+            });
+        }
+
+        function selectStory(id) {
+            const story = stories.find(s => s.id === id) || stories[0];
+            if (!story) return;
+            stopTTS();
+            currentStoryId = story.id;
+
+            readerCollection.textContent = story.collection || '1st Collection • Sohbats of Hajja Aminah Adil';
+            readerTitle.textContent = story.title;
+            ttsCurrentTitle.textContent = story.title;
+            readerReadTime.textContent = calcReadTime(story.content);
+
+            const paragraphs = story.content
+                .split(/\n\s*\n/)
+                .map(p => p.trim())
+                .filter(Boolean);
+
+            readerContent.style.fontSize = `${currentFontSize}px`;
+            readerContent.innerHTML = paragraphs
+                .map((p, idx) => `<p data-p-index="${idx}" class="transition-all duration-300">${escapeHtml(p)}</p>`)
+                .join('');
+
+            if (isAdmin && !story.isPreloaded) {
+                readerAdminActions.classList.remove('hidden');
+                readerAdminActions.classList.add('flex');
+            } else {
+                readerAdminActions.classList.add('hidden');
+                readerAdminActions.classList.remove('flex');
+            }
+
+            renderStoryList();
+        }
+
+        document.getElementById('fontDec').addEventListener('click', () => {
+            currentFontSize = Math.max(14, currentFontSize - 2);
+            readerContent.style.fontSize = `${currentFontSize}px`;
+        });
+        document.getElementById('fontInc').addEventListener('click', () => {
+            currentFontSize = Math.min(26, currentFontSize + 2);
+            readerContent.style.fontSize = `${currentFontSize}px`;
+        });
+
+        // ==============================
+        // Text-to-Speech (TTS) Engine
+        // ==============================
+        const narrationAudio = new Audio();
+        narrationAudio.preload = 'none';
+        let usingMp3Narration = false;
+        const ttsPlayPauseBtn = document.getElementById('ttsPlayPause');
+        const ttsPlayIcon = document.getElementById('ttsPlayIcon');
+        const ttsPauseBtn = document.getElementById('ttsPause');
+        const ttsStopBtn = document.getElementById('ttsStop');
+        const ttsRateSelect = document.getElementById('ttsRateSelect');
+        const ttsProgressBar = document.getElementById('ttsProgressBar');
+        const ttsStatusText = document.getElementById('ttsStatusText');
+        const ttsIndicator = document.getElementById('ttsIndicator');
+
+        let isSpeaking = false;
+        let isPaused = false;
+
+        function highlightActiveParagraph(index) {
+            readerContent.querySelectorAll('p').forEach(p => p.classList.remove('active-paragraph'));
+            if (index > 0) {
+                const target = readerContent.querySelector(`p[data-p-index="${index - 1}"]`);
+                if (target) {
+                    target.classList.add('active-paragraph');
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+
+        function updateTTSUI(state) {
+            if (state === 'playing') {
+                ttsPlayIcon.setAttribute('data-lucide', 'pause');
+                ttsStatusText.textContent = 'Reading Aloud';
+                ttsIndicator.className = 'w-2 h-2 rounded-full bg-emeraldDeep animate-pulse inline-block';
+            } else if (state === 'paused') {
+                ttsPlayIcon.setAttribute('data-lucide', 'play');
+                ttsStatusText.textContent = 'Paused';
+                ttsIndicator.className = 'w-2 h-2 rounded-full bg-goldAntique inline-block';
+            } else {
+                ttsPlayIcon.setAttribute('data-lucide', 'play');
+                ttsStatusText.textContent = 'Ready to Read';
+                ttsIndicator.className = 'w-2 h-2 rounded-full bg-emeraldDeep/30 inline-block';
+                ttsProgressBar.style.width = '0%';
+                highlightActiveParagraph(-1);
+            }
+            lucide.createIcons();
+        }
+
+        function stopTTS() {
+            isSpeaking = false;
+            isPaused = false;
+            if (usingMp3Narration) {
+                narrationAudio.pause();
+                narrationAudio.currentTime = 0;
+                usingMp3Narration = false;
+            }
+            updateTTSUI('idle');
+        }
+
+        ttsRateSelect.addEventListener('change', () => {
+            narrationAudio.playbackRate = parseFloat(ttsRateSelect.value) || 0.95;
+        });
+
+        ttsPlayPauseBtn.addEventListener('click', () => {
+            const story = stories.find(s => s.id === currentStoryId);
+            if (!story) return;
+
+            const mp3Url = (story.audioUrl || MP3_AUDIO_MAP[story.id] || '').trim();
+            if (!mp3Url) {
+                showToast('MP3 audio unavailable.');
+                return;
+            }
+
+            if (isSpeaking && !isPaused) {
+                isPaused = true;
+                narrationAudio.pause();
+                updateTTSUI('paused');
+                return;
+            }
+            if (isSpeaking && isPaused && usingMp3Narration) {
+                isPaused = false;
+                usingMp3Narration = true;
+                updateTTSUI('playing');
+                narrationAudio.play().catch(() => showToast('Could not play MP3 audio.'));
+                return;
+            }
+
+            stopTTS();
+            usingMp3Narration = true;
+            isSpeaking = true;
+            isPaused = false;
+            narrationAudio.src = mp3Url;
+            narrationAudio.playbackRate = parseFloat(ttsRateSelect.value) || 0.95;
+            narrationAudio.ontimeupdate = () => {
+                if (narrationAudio.duration > 0) {
+                    const pct = Math.min(100, Math.round((narrationAudio.currentTime / narrationAudio.duration) * 100));
+                    ttsProgressBar.style.width = `${pct}%`;
+                }
+            };
+            narrationAudio.onended = () => stopTTS();
+            narrationAudio.onerror = () => {
+                usingMp3Narration = false;
+                stopTTS();
+                showToast('MP3 audio unavailable.');
+            };
+            updateTTSUI('playing');
+            narrationAudio.play().catch(() => {
+                usingMp3Narration = false;
+                stopTTS();
+                showToast('MP3 audio unavailable.');
+            });
+        });
+
+        ttsPauseBtn.addEventListener('click', () => {
+            if (isSpeaking && !isPaused && usingMp3Narration) {
+                isPaused = true;
+                narrationAudio.pause();
+                updateTTSUI('paused');
+            }
+        });
+
+        ttsStopBtn.addEventListener('click', stopTTS);
+
+        // ==============================
+        // Admin Auth & Story CRUD
+        // ==============================
+        const btnAdminLogin = document.getElementById('btnAdminLogin');
+        const adminBtnLabel = document.getElementById('adminBtnLabel');
+        const btnAddStory = document.getElementById('btnAddStory');
+        const adminLoginModal = document.getElementById('adminLoginModal');
+        const adminLoginForm = document.getElementById('adminLoginForm');
+        const loginError = document.getElementById('loginError');
+
+        const storyEditorModal = document.getElementById('storyEditorModal');
+        const storyEditorForm = document.getElementById('storyEditorForm');
+        const editorModalTitle = document.getElementById('editorModalTitle');
+        const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+
+        function setAdminState(loggedIn) {
+            isAdmin = loggedIn;
+            adminBtnLabel.textContent = isAdmin ? 'Logout Admin' : 'Admin Login';
+            if (isAdmin) {
+                btnAddStory.classList.remove('hidden');
+                btnAddStory.classList.add('inline-flex');
+            } else {
+                btnAddStory.classList.add('hidden');
+                btnAddStory.classList.remove('inline-flex');
+            }
+            selectStory(currentStoryId);
+        }
+
+        btnAdminLogin.addEventListener('click', () => {
+            if (isAdmin) {
+                setAdminState(false);
+                showToast('Logged out of Admin mode.');
+            } else {
+                loginError.classList.add('hidden');
+                adminLoginModal.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('closeLoginModal').addEventListener('click', () => adminLoginModal.classList.add('hidden'));
+        document.getElementById('cancelLoginBtn').addEventListener('click', () => adminLoginModal.classList.add('hidden'));
+
+        adminLoginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = document.getElementById('loginUsername').value.trim();
+            const pass = document.getElementById('loginPassword').value.trim();
+            if (user === 'admin' && pass === 'saintliness') {
+                adminLoginModal.classList.add('hidden');
+                adminLoginForm.reset();
+                setAdminState(true);
+                showToast('Welcome, Admin! You can now add or edit stories.');
+            } else {
+                loginError.textContent = 'Invalid credentials. Try admin / saintliness.';
+                loginError.classList.remove('hidden');
+            }
+        });
+
+        btnAddStory.addEventListener('click', () => {
+            editorModalTitle.textContent = 'Add New Story';
+            document.getElementById('editStoryId').value = '';
+            document.getElementById('editStoryTitle').value = '';
+            document.getElementById('editStoryCollection').value = '1st Collection • Sohbats of Hajja Aminah Adil';
+            document.getElementById('editStoryContent').value = '';
+            uploadedAudioDataUrl = '';
+            uploadedAudioFileName = '';
+            if (editStoryAudioFile) editStoryAudioFile.value = '';
+            if (editStoryAudioName) editStoryAudioName.classList.add('hidden');
+            storyEditorModal.classList.remove('hidden');
+        });
+
+        document.getElementById('btnEditCurrent').addEventListener('click', () => {
+            const story = stories.find(s => s.id === currentStoryId);
+            if (!story || story.isPreloaded) return;
+            editorModalTitle.textContent = 'Edit Story';
+            document.getElementById('editStoryId').value = story.id;
+            document.getElementById('editStoryTitle').value = story.title;
+            document.getElementById('editStoryCollection').value = story.collection || '';
+            document.getElementById('editStoryContent').value = story.content;
+            uploadedAudioDataUrl = story.audioUrl || '';
+            uploadedAudioFileName = story.audioFileName || '';
+            if (editStoryAudioFile) editStoryAudioFile.value = '';
+            if (editStoryAudioName) {
+                if (uploadedAudioFileName) {
+                    editStoryAudioName.textContent = `Current: ${uploadedAudioFileName}`;
+                    editStoryAudioName.classList.remove('hidden');
+                } else {
+                    editStoryAudioName.classList.add('hidden');
+                }
+            }
+            storyEditorModal.classList.remove('hidden');
+        });
+
+        document.getElementById('closeEditorModal').addEventListener('click', () => storyEditorModal.classList.add('hidden'));
+        document.getElementById('cancelEditorBtn').addEventListener('click', () => storyEditorModal.classList.add('hidden'));
+
+        storyEditorForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editStoryId').value;
+            const title = document.getElementById('editStoryTitle').value.trim();
+            const collection = document.getElementById('editStoryCollection').value.trim();
+            const content = document.getElementById('editStoryContent').value.trim();
+            if (!title || !content) return;
+
+            if (id) {
+                const idx = stories.findIndex(s => s.id === id);
+                if (idx !== -1) {
+                    stories[idx] = {
+                        ...stories[idx],
+                        title,
+                        collection,
+                        content,
+                        audioUrl: uploadedAudioDataUrl || stories[idx].audioUrl || '',
+                        audioFileName: uploadedAudioFileName || stories[idx].audioFileName || ''
+                    };
+                    saveCustomStories();
+                    selectStory(id);
+                    showToast('Story updated.');
+                }
+            } else {
+                const newStory = {
+                    id: 'story-' + Date.now(),
+                    title,
+                    collection,
+                    content,
+                    audioUrl: uploadedAudioDataUrl || '',
+                    audioFileName: uploadedAudioFileName || '',
+                    isPreloaded: false
+                };
+                stories.push(newStory);
+                saveCustomStories();
+                selectStory(newStory.id);
+                showToast('New story added.');
+            }
+            storyEditorModal.classList.add('hidden');
+        });
+
+        document.getElementById('btnDeleteCurrent').addEventListener('click', () => {
+            deleteConfirmModal.classList.remove('hidden');
+        });
+        document.getElementById('cancelDeleteBtn').addEventListener('click', () => deleteConfirmModal.classList.add('hidden'));
+        document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+            stories = stories.filter(s => s.id !== currentStoryId || s.isPreloaded);
+            saveCustomStories();
+            deleteConfirmModal.classList.add('hidden');
+            selectStory(PRELOADED_STORY.id);
+            showToast('Story deleted.');
+        });
+
+        // Initial Render
+        function updateVisitorCount() {
+            const VISITOR_KEY = 'scent_of_saintliness_visitor_no_v1';
+            let count = 1;
+            try {
+                const current = parseInt(localStorage.getItem(VISITOR_KEY) || '0', 10);
+                count = (Number.isFinite(current) && current >= 0 ? current : 0) + 1;
+                localStorage.setItem(VISITOR_KEY, String(count));
+            } catch (e) {
+                console.warn('Could not update visitor counter', e);
+            }
+            const el = document.getElementById('visitorCount');
+            if (el) el.textContent = count.toLocaleString();
+        }
+
+        updateVisitorCount();
+
+        const bankingModal = document.getElementById('bankingModal');
+        const openBankingModalBtn = document.getElementById('openBankingModalBtn');
+        const closeBankingModal = document.getElementById('closeBankingModal');
+        const closeBankingFooterBtn = document.getElementById('closeBankingFooterBtn');
+        const copyAccountBtn = document.getElementById('copyAccountBtn');
+
+        if (openBankingModalBtn && bankingModal) {
+            openBankingModalBtn.addEventListener('click', () => bankingModal.classList.remove('hidden'));
+        }
+        if (closeBankingModal && bankingModal) {
+            closeBankingModal.addEventListener('click', () => bankingModal.classList.add('hidden'));
+        }
+        if (closeBankingFooterBtn && bankingModal) {
+            closeBankingFooterBtn.addEventListener('click', () => bankingModal.classList.add('hidden'));
+        }
+        if (copyAccountBtn) {
+            copyAccountBtn.addEventListener('click', () => {
+                const accText = document.getElementById('maybankAccountNo')?.textContent?.trim() || '114253424464';
+                const tempInput = document.createElement('input');
+                tempInput.value = accText;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Maybank account number copied.');
+                } catch (err) {
+                    showToast('Could not copy automatically.');
+                }
+                document.body.removeChild(tempInput);
+            });
+        }
+
+        selectStory(PRELOADED_STORY.id);
+        lucide.createIcons();
+    </script>
+</body>
+</html>
