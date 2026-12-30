@@ -327,15 +327,39 @@
     <!-- Toast Notification -->
     <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-emeraldDeep text-ivory border border-goldAntique/50 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium"></div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
         // ==============================
         // Story Data, State & Helpers
         // ==============================
         const STORAGE_KEY = 'scent_of_saintliness_custom_stories_v1';
         const MP3_AUDIO_MAP = {
-            'musa-as-1': 'Scwent.mp3'
+            'musa-as-1': './musa-as-1.mp3'
         };
 
+        // Optional: paste your project's cloud config here to enable shared cross-device syncing.
+        const CLOUD_CONFIG = null;
+        const CLOUD_APP_ID = typeof __app_id !== 'undefined' ? __app_id : 'scent-of-saintliness';
+        const CLOUD_INITIAL_TOKEN = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Optional Supabase config: fill url, anonKey, table (e.g. 'stories'), and bucket (e.g. 'story-audio').
+        const SUPABASE_CONFIG = {
+            url: 'https://vgnrfcznxpvfemfathtp.supabase.co',
+            anonKey: 'sb_publishable_ZqNcg2OI1GJGK9yHOEKUyA_L2QIQAh2',
+            table: 'stories',
+            bucket: 'story-audio'
+        };
+
+        let cloudDb = null;
+        let cloudUser = null;
+        let cloudStoriesCollection = null;
+        let cloudSyncedStories = [];
+        let useCloudSync = false;
+        let useSupabaseSync = false;
+        let supabaseSyncedStories = [];
         const PRELOADED_STORY = {
             id: 'musa-as-1',
             title: 'Musa (alaihi salam)',
@@ -418,8 +442,251 @@ Still to this day Qarun and his two companions continue to sink lower into the e
             try {
                 const custom = stories.filter(s => !s.isPreloaded);
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(custom));
+                return true;
             } catch (e) {
-                showToast('Could not save stories locally (storage may be full).');
+                showToast('Could not save stories locally: ' + (e && e.message ? e.message : 'storage blocked or full.'));
+                return false;
+            }
+        }
+
+        async function upsertCloudStory(story) {
+            if (!useCloudSync || !cloudDb || !cloudUser || !cloudStoriesCollection) return false;
+            try {
+                const safeStory = {
+                    id: story.id,
+                    title: story.title,
+                    collection: story.collection || '1st Collection • Sohbats of Hajja Aminah Adil',
+                    content: story.content,
+                    // Avoid storing huge base64 audio blobs in shared documents; use a direct URL if needed.
+                    audioUrl: (story.audioUrl && !story.audioUrl.startsWith('data:')) ? story.audioUrl : '',
+                    audioFileName: story.audioFileName || '',
+                    isPreloaded: false,
+                    updatedAt: Date.now()
+                };
+                await setDoc(doc(cloudStoriesCollection, story.id), safeStory);
+                return true;
+            } catch (e) {
+                showToast('Cloud save failed: ' + (e && e.message ? e.message : 'check permissions.'));
+                return false;
+            }
+        }
+
+        async function deleteCloudStory(storyId) {
+            if (!useCloudSync || !cloudDb || !cloudUser || !cloudStoriesCollection) return false;
+            try {
+                await deleteDoc(doc(cloudStoriesCollection, storyId));
+                return true;
+            } catch (e) {
+                showToast('Cloud delete failed: ' + (e && e.message ? e.message : 'check permissions.'));
+                return false;
+            }
+        }
+
+        function getSupabaseConfig() {
+            if (!SUPABASE_CONFIG || !SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) return null;
+            if (String(SUPABASE_CONFIG.url).includes('YOUR_PROJECT_REF')) return null;
+            return {
+                url: String(SUPABASE_CONFIG.url).replace(/\/+$/, ''),
+                anonKey: String(SUPABASE_CONFIG.anonKey).trim(),
+                table: String(SUPABASE_CONFIG.table || 'stories').trim(),
+                bucket: String(SUPABASE_CONFIG.bucket || 'story-audio').trim()
+            };
+        }
+
+        function supabaseHeaders(extra = {}) {
+            const cfg = getSupabaseConfig();
+            const headers = {
+                apikey: cfg.anonKey,
+                ...extra
+            };
+            // New sb_publishable_ / sb_secret_ keys are not JWTs and must not be sent as Authorization: Bearer
+            if (!cfg.anonKey.startsWith('sb_')) {
+                headers.Authorization = `Bearer ${cfg.anonKey}`;
+            }
+            return headers;
+        }
+
+        async function uploadSupabaseAudio(file, storyId) {
+            const cfg = getSupabaseConfig();
+            if (!cfg || !file) return '';
+            try {
+                const safeName = String(file.name || 'audio.mp3').replace(/[^a-zA-Z0-9._-]/g, '_');
+                const objectPath = `${storyId}/${Date.now()}-${safeName}`;
+                const uploadUrl = `${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${objectPath}`;
+                const res = await fetch(uploadUrl, {
+                    method: 'POST',
+                    headers: supabaseHeaders({
+                        'Content-Type': file.type || 'audio/mpeg',
+                        'x-upsert': 'true'
+                    }),
+                    body: file
+                });
+                if (!res.ok) {
+                    showToast('Audio upload failed; story text will still save.');
+                    return '';
+                }
+                return `${cfg.url}/storage/v1/object/public/${cfg.bucket}/${objectPath}`;
+            } catch (e) {
+                showToast('Audio upload error; story text will still save.');
+                return '';
+            }
+        }
+
+        async function fetchSupabaseStories() {
+            const cfg = getSupabaseConfig();
+            if (!cfg) return;
+            try {
+                const endpoint = `${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?select=*&order=updated_at.asc`;
+                const res = await fetch(endpoint, { headers: supabaseHeaders() });
+                if (!res.ok) {
+                    const errText = await res.text().catch(() => '');
+                    showToast(`Supabase load failed (${res.status}): ${errText.slice(0, 90) || 'check table & RLS'}`);
+                    return;
+                }
+                const rows = await res.json();
+                if (Array.isArray(rows)) {
+                    supabaseSyncedStories = rows.map(r => ({
+                        id: String(r.id),
+                        title: r.title || '',
+                        collection: r.collection || '1st Collection • Sohbats of Hajja Aminah Adil',
+                        content: r.content || '',
+                        audioUrl: r.audio_url || r.audioUrl || '',
+                        audioFileName: r.audio_file_name || r.audioFileName || '',
+                        updatedAt: Number(r.updated_at || r.updatedAt || 0),
+                        isPreloaded: false
+                    }));
+                    rebuildStoriesList();
+                }
+            } catch (e) {
+                showToast('Could not load stories from Supabase: ' + (e && e.message ? e.message : 'network error'));
+            }
+        }
+
+        async function upsertSupabaseStory(story) {
+            const cfg = getSupabaseConfig();
+            if (!cfg || !useSupabaseSync) return false;
+            try {
+                const payload = {
+                    id: story.id,
+                    title: story.title,
+                    collection: story.collection || '1st Collection • Sohbats of Hajja Aminah Adil',
+                    content: story.content,
+                    audio_url: (story.audioUrl && !story.audioUrl.startsWith('data:')) ? story.audioUrl : '',
+                    audio_file_name: story.audioFileName || '',
+                    updated_at: story.updatedAt || Date.now()
+                };
+                const endpoint = `${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?on_conflict=id`;
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: supabaseHeaders({
+                        'Content-Type': 'application/json',
+                        Prefer: 'resolution=merge-duplicates,return=minimal'
+                    }),
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    const errText = await res.text().catch(() => '');
+                    showToast(`Supabase save failed (${res.status}): ${errText.slice(0, 90) || 'check table & RLS policy'}`);
+                    return false;
+                }
+                await fetchSupabaseStories();
+                return true;
+            } catch (e) {
+                showToast('Supabase save error: ' + (e && e.message ? e.message : 'network error'));
+                return false;
+            }
+        }
+
+        async function deleteSupabaseStory(storyId) {
+            const cfg = getSupabaseConfig();
+            if (!cfg || !useSupabaseSync) return false;
+            try {
+                const endpoint = `${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?id=eq.${encodeURIComponent(storyId)}`;
+                const res = await fetch(endpoint, {
+                    method: 'DELETE',
+                    headers: supabaseHeaders({ Prefer: 'return=minimal' })
+                });
+                if (!res.ok) {
+                    const errText = await res.text().catch(() => '');
+                    showToast(`Supabase delete failed (${res.status}): ${errText.slice(0, 90) || 'check RLS policy'}`);
+                    return false;
+                }
+                await fetchSupabaseStories();
+                return true;
+            } catch (e) {
+                showToast('Supabase delete error: ' + (e && e.message ? e.message : 'network error'));
+                return false;
+            }
+        }
+
+        function rebuildStoriesList() {
+            const customSource = useSupabaseSync
+                ? supabaseSyncedStories
+                : (useCloudSync ? (cloudStoriesCollection ? cloudSyncedStories : []) : loadCustomStories());
+            const previousId = currentStoryId;
+            stories = [PRELOADED_STORY, ...customSource];
+            if (!stories.some(s => s.id === previousId)) {
+                currentStoryId = PRELOADED_STORY.id;
+            }
+            renderStoryList();
+            const active = stories.find(s => s.id === currentStoryId) || PRELOADED_STORY;
+            readerCollection.textContent = active.collection || '1st Collection • Sohbats of Hajja Aminah Adil';
+            readerTitle.textContent = active.title;
+            ttsCurrentTitle.textContent = active.title;
+            readerReadTime.textContent = calcReadTime(active.content);
+            const paragraphs = active.content.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+            readerContent.style.fontSize = `${currentFontSize}px`;
+            readerContent.innerHTML = paragraphs
+                .map((p, idx) => `<p data-p-index="${idx}" class="transition-all duration-300">${escapeHtml(p)}</p>`)
+                .join('');
+            if (isAdmin && !active.isPreloaded) {
+                readerAdminActions.classList.remove('hidden');
+                readerAdminActions.classList.add('flex');
+            } else {
+                readerAdminActions.classList.add('hidden');
+                readerAdminActions.classList.remove('flex');
+            }
+        }
+
+        async function initSupabaseSync() {
+            const cfg = getSupabaseConfig();
+            if (!cfg) return;
+            useSupabaseSync = true;
+            await fetchSupabaseStories();
+        }
+
+        async function initCloudSync() {
+            const rawConfig = CLOUD_CONFIG || (typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null);
+            if (!rawConfig) return;
+            try {
+                const app = initializeApp(rawConfig);
+                const auth = getAuth(app);
+                if (CLOUD_INITIAL_TOKEN) {
+                    await signInWithCustomToken(auth, CLOUD_INITIAL_TOKEN);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                cloudUser = auth.currentUser;
+                if (!cloudUser) return;
+
+                cloudDb = getFirestore(app);
+                cloudStoriesCollection = collection(cloudDb, 'artifacts', CLOUD_APP_ID, 'public', 'data', 'stories');
+                useCloudSync = true;
+
+                onSnapshot(
+                    cloudStoriesCollection,
+                    (snapshot) => {
+                        cloudSyncedStories = snapshot.docs
+                            .map(d => ({ id: d.id, ...d.data(), isPreloaded: false }))
+                            .sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
+                        rebuildStoriesList();
+                    },
+                    () => {
+                        showToast('Live sync paused; showing local stories.');
+                    }
+                );
+            } catch (e) {
+                useCloudSync = false;
             }
         }
 
@@ -458,6 +725,7 @@ Still to this day Qarun and his two companions continue to sink lower into the e
         // ==============================
         let uploadedAudioDataUrl = '';
         let uploadedAudioFileName = '';
+        let uploadedAudioFile = null;
         const editStoryAudioFile = document.getElementById('editStoryAudioFile');
         const editStoryAudioName = document.getElementById('editStoryAudioName');
 
@@ -467,7 +735,18 @@ Still to this day Qarun and his two companions continue to sink lower into the e
                 if (!file) {
                     uploadedAudioDataUrl = '';
                     uploadedAudioFileName = '';
+                    uploadedAudioFile = null;
                     if (editStoryAudioName) editStoryAudioName.classList.add('hidden');
+                    return;
+                }
+                uploadedAudioFile = file;
+                uploadedAudioFileName = file.name;
+                if (getSupabaseConfig()) {
+                    uploadedAudioDataUrl = '';
+                    if (editStoryAudioName) {
+                        editStoryAudioName.textContent = `Selected (will upload to Supabase): ${file.name}`;
+                        editStoryAudioName.classList.remove('hidden');
+                    }
                     return;
                 }
                 const reader = new FileReader();
@@ -755,6 +1034,7 @@ Still to this day Qarun and his two companions continue to sink lower into the e
             document.getElementById('editStoryContent').value = '';
             uploadedAudioDataUrl = '';
             uploadedAudioFileName = '';
+            uploadedAudioFile = null;
             if (editStoryAudioFile) editStoryAudioFile.value = '';
             if (editStoryAudioName) editStoryAudioName.classList.add('hidden');
             storyEditorModal.classList.remove('hidden');
@@ -770,6 +1050,7 @@ Still to this day Qarun and his two companions continue to sink lower into the e
             document.getElementById('editStoryContent').value = story.content;
             uploadedAudioDataUrl = story.audioUrl || '';
             uploadedAudioFileName = story.audioFileName || '';
+            uploadedAudioFile = null;
             if (editStoryAudioFile) editStoryAudioFile.value = '';
             if (editStoryAudioName) {
                 if (uploadedAudioFileName) {
@@ -782,10 +1063,7 @@ Still to this day Qarun and his two companions continue to sink lower into the e
             storyEditorModal.classList.remove('hidden');
         });
 
-        document.getElementById('closeEditorModal').addEventListener('click', () => storyEditorModal.classList.add('hidden'));
-        document.getElementById('cancelEditorBtn').addEventListener('click', () => storyEditorModal.classList.add('hidden'));
-
-        storyEditorForm.addEventListener('submit', (e) => {
+        storyEditorForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const id = document.getElementById('editStoryId').value;
             const title = document.getElementById('editStoryTitle').value.trim();
@@ -793,33 +1071,52 @@ Still to this day Qarun and his two companions continue to sink lower into the e
             const content = document.getElementById('editStoryContent').value.trim();
             if (!title || !content) return;
 
+            const storyId = id || ('story-' + Date.now());
+            let resolvedAudioUrl = uploadedAudioDataUrl || '';
+            let resolvedAudioName = uploadedAudioFileName || '';
+
+            if (uploadedAudioFile && getSupabaseConfig()) {
+                const publicUrl = await uploadSupabaseAudio(uploadedAudioFile, storyId);
+                if (publicUrl) {
+                    resolvedAudioUrl = publicUrl;
+                    resolvedAudioName = uploadedAudioFile.name;
+                }
+            }
+
             if (id) {
                 const idx = stories.findIndex(s => s.id === id);
                 if (idx !== -1) {
-                    stories[idx] = {
+                    const updated = {
                         ...stories[idx],
                         title,
                         collection,
                         content,
-                        audioUrl: uploadedAudioDataUrl || stories[idx].audioUrl || '',
-                        audioFileName: uploadedAudioFileName || stories[idx].audioFileName || ''
+                        audioUrl: resolvedAudioUrl || stories[idx].audioUrl || '',
+                        audioFileName: resolvedAudioName || stories[idx].audioFileName || '',
+                        updatedAt: Date.now()
                     };
+                    stories[idx] = updated;
                     saveCustomStories();
+                    await upsertCloudStory(updated);
+                    await upsertSupabaseStory(updated);
                     selectStory(id);
                     showToast('Story updated.');
                 }
             } else {
                 const newStory = {
-                    id: 'story-' + Date.now(),
+                    id: storyId,
                     title,
                     collection,
                     content,
-                    audioUrl: uploadedAudioDataUrl || '',
-                    audioFileName: uploadedAudioFileName || '',
-                    isPreloaded: false
+                    audioUrl: resolvedAudioUrl,
+                    audioFileName: resolvedAudioName,
+                    isPreloaded: false,
+                    updatedAt: Date.now()
                 };
                 stories.push(newStory);
                 saveCustomStories();
+                await upsertCloudStory(newStory);
+                await upsertSupabaseStory(newStory);
                 selectStory(newStory.id);
                 showToast('New story added.');
             }
@@ -830,9 +1127,14 @@ Still to this day Qarun and his two companions continue to sink lower into the e
             deleteConfirmModal.classList.remove('hidden');
         });
         document.getElementById('cancelDeleteBtn').addEventListener('click', () => deleteConfirmModal.classList.add('hidden'));
-        document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
-            stories = stories.filter(s => s.id !== currentStoryId || s.isPreloaded);
+        document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+            const targetId = currentStoryId;
+            stories = stories.filter(s => s.id !== targetId || s.isPreloaded);
             saveCustomStories();
+            if (targetId !== PRELOADED_STORY.id) {
+                await deleteCloudStory(targetId);
+                await deleteSupabaseStory(targetId);
+            }
             deleteConfirmModal.classList.add('hidden');
             selectStory(PRELOADED_STORY.id);
             showToast('Story deleted.');
@@ -888,6 +1190,8 @@ Still to this day Qarun and his two companions continue to sink lower into the e
         }
 
         selectStory(PRELOADED_STORY.id);
+        initCloudSync();
+        initSupabaseSync();
         lucide.createIcons();
     </script>
 </body>
