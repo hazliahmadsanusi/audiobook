@@ -521,31 +521,47 @@ Still to this day Qarun and his two companions continue to sink lower into the e
             return headers;
         }
 
-        async function uploadSupabaseAudio(file, storyId) {
-            const cfg = getSupabaseConfig();
-            if (!cfg || !file) return '';
-            try {
-                const safeName = String(file.name || 'audio.mp3').replace(/[^a-zA-Z0-9._-]/g, '_');
-                const objectPath = `${storyId}/${Date.now()}-${safeName}`;
-                const uploadUrl = `${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${objectPath}`;
-                const res = await fetch(uploadUrl, {
-                    method: 'POST',
-                    headers: supabaseHeaders({
-                        'Content-Type': file.type || 'audio/mpeg',
-                        'x-upsert': 'true'
-                    }),
-                    body: file
-                });
-                if (!res.ok) {
-                    showToast('Audio upload failed; story text will still save.');
-                    return '';
-                }
-                return `${cfg.url}/storage/v1/object/public/${cfg.bucket}/${objectPath}`;
-            } catch (e) {
-                showToast('Audio upload error; story text will still save.');
-                return '';
-            }
+async function uploadSupabaseAudio(file, storyId) {
+    const cfg = getSupabaseConfig();
+    if (!cfg || !file) return '';
+
+    const baseUrl = String(cfg.url || '').trim().replace(/\/+$/, '');
+    const bucket = String(cfg.bucket || '').trim();
+    if (!baseUrl || !bucket) return '';
+
+    try {
+        const safeStoryId = String(storyId || 'story').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const safeName = String(file.name || 'audio.mp3').replace(/[^a-zA-Z0-9._-]/g, '_');
+        const objectPath = `${safeStoryId}/${Date.now()}-${safeName}`;
+
+        const encodedBucket = encodeURIComponent(bucket);
+        const uploadUrl = `${baseUrl}/storage/v1/object/${encodedBucket}/${objectPath}`;
+
+        const headers = supabaseHeaders({
+            'Content-Type': file.type || 'audio/mpeg',
+            'x-upsert': 'true'
+        });
+
+        const res = await fetch(uploadUrl, {
+            method: 'POST',
+            headers,
+            body: file
+        });
+
+        if (!res.ok) {
+            const errText = await res.text().catch(() => '');
+            console.error('Supabase audio upload failed:', res.status, uploadUrl, errText);
+            showToast(`Audio upload failed (${res.status}).`);
+            return '';
         }
+
+        return `${baseUrl}/storage/v1/object/public/${encodedBucket}/${objectPath}`;
+    } catch (e) {
+        console.error('Supabase audio upload error:', e);
+        showToast('Audio upload error; story text will still save.');
+        return '';
+    }
+}
 
         async function fetchSupabaseStories() {
             const cfg = getSupabaseConfig();
