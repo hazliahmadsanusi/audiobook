@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
   
     <head>
     <meta charset="UTF-8">
@@ -330,6 +329,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
     <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-emeraldDeep text-ivory border border-goldAntique/50 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium"></div>
 
     <script type="module">
+        import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -1046,26 +1046,6 @@ async function uploadSupabaseAudio(file, storyId) {
                 loginError.classList.remove('hidden');
             }
         });
-        });
-
-        document.getElementById('closeLoginModal').addEventListener('click', () => adminLoginModal.classList.add('hidden'));
-        document.getElementById('cancelLoginBtn').addEventListener('click', () => adminLoginModal.classList.add('hidden'));
-
-        adminLoginForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const user = document.getElementById('loginUsername').value.trim();
-            const pass = document.getElementById('loginPassword').value.trim();
-            const { error } = await sb.auth.signInWithPassword({ email: user, password: pass });
-if (!error) {
-                adminLoginModal.classList.add('hidden');
-                adminLoginForm.reset();
-                setAdminState(true);
-                showToast('Welcome, Admin! You can now add or edit stories.');
-            } else {
-                loginError.textContent = 'Invalid credentials. Try admin / saintliness.';
-                loginError.classList.remove('hidden');
-            }
-        });
 
         btnAddStory.addEventListener('click', () => {
             editorModalTitle.textContent = 'Add New Story';
@@ -1118,10 +1098,9 @@ if (!error) {
 
             if (uploadedAudioFile && getSupabaseConfig()) {
                 const publicUrl = await uploadSupabaseAudio(uploadedAudioFile, storyId);
-                if (publicUrl) {
-                    resolvedAudioUrl = publicUrl;
-                    resolvedAudioName = uploadedAudioFile.name;
-                }
+                if (!publicUrl) return; // keep the form open so the error stays visible
+                resolvedAudioUrl = publicUrl;
+                resolvedAudioName = uploadedAudioFile.name;
             }
 
             if (id) {
@@ -1139,7 +1118,7 @@ if (!error) {
                     stories[idx] = updated;
                     saveCustomStories();
                     await upsertCloudStory(updated);
-                    await upsertSupabaseStory(updated);
+                    if (!(await upsertSupabaseStory(updated))) return;
                     selectStory(id);
                     showToast('Story updated.');
                 }
@@ -1157,7 +1136,7 @@ if (!error) {
                 stories.push(newStory);
                 saveCustomStories();
                 await upsertCloudStory(newStory);
-                await upsertSupabaseStory(newStory);
+                if (!(await upsertSupabaseStory(newStory))) return;
                 selectStory(newStory.id);
                 showToast('New story added.');
             }
