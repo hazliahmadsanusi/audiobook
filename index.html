@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const supabase = createClient(
+    'https://YOUR_PROJECT_REF.supabase.co',
+    'YOUR_ANON_OR_PUBLISHABLE_KEY'
+  );
+
+  const { data, error } = await supabase
+    .from('your_table')
+    .select('*');
+
+  console.log({ data, error });
+</script>
+    
+    <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>A Scent of Saintliness</title>
