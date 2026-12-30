@@ -1,63 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<script type="module">
-  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-  const SUPABASE_URL = 'https://kennrkdxbdvhcceyuqrq.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_ZqNcg2OI1GJGK9yHOEKUyA_L2QIQAh2';
-  const BUCKET = 'story-audio'; // Must match your Storage bucket name
-
-  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-  async function uploadSupabaseAudio(file, folder = 'story') {
-    if (!file) return '';
-
-    const safeFolder = String(folder).replace(/[^a-zA-Z0-9_-]/g, '_');
-    const safeName = String(file.name || 'audio.mp3').replace(/[^a-zA-Z0-9._-]/g, '_');
-    const objectPath = `${safeFolder}/${Date.now()}-${safeName}`;
-
-    const { data, error } = await supabase.storage
-      .from(BUCKET)
-      .upload(objectPath, file, {
-        contentType: file.type || 'audio/mpeg',
-        upsert: true
-      });
-
-    if (error) {
-      console.error('Supabase upload error:', error);
-      return '';
-    }
-
-    const { data: urlData } = supabase.storage.from(BUCKET).getPublicUrl(data.path);
-    return urlData.publicUrl;
-  }
-
-  window.createStoryWithAudio = async function createStoryWithAudio({ title, body, audioFile }) {
-    // 1. Upload the MP3 first so you have a real public URL (or '' if skipped/failed)
-    const audioUrl = await uploadSupabaseAudio(audioFile, title || 'story');
-
-    // 2. Insert the story row with audio_url wired in
-    const { data, error } = await supabase
-      .from('stories')
-      .insert([
-        {
-          title,
-          body,
-          audio_url: audioUrl || null
-        }
-      ])
-      .select()
-      .single();
-
-    if (error) {
-      console.error('Story insert error:', error);
-      showToast(`Could not save story: ${error.message}`);
-      return null;
-    }
-
-    return data;
-  };
-</script>
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+  
     <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -411,6 +355,9 @@
             bucket: 'story-audio'
         };
 
+              const sb = createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+        let accessToken = '';
+        sb.auth.onAuthStateChange((_e, session) => { accessToken = session?.access_token || ''; });
         let cloudDb = null;
         let cloudUser = null;
         let cloudStoriesCollection = null;
@@ -558,9 +505,7 @@ Still to this day Qarun and his two companions continue to sink lower into the e
                 ...extra
             };
             // New sb_publishable_ / sb_secret_ keys are not JWTs and must not be sent as Authorization: Bearer
-            if (!cfg.anonKey.startsWith('sb_')) {
-                headers.Authorization = `Bearer ${cfg.anonKey}`;
-            }
+            if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
             return headers;
         }
 
@@ -1072,8 +1017,9 @@ async function uploadSupabaseAudio(file, storyId) {
             selectStory(currentStoryId);
         }
 
-        btnAdminLogin.addEventListener('click', () => {
+       btnAdminLogin.addEventListener('click', () => {
             if (isAdmin) {
+                sb.auth.signOut();
                 setAdminState(false);
                 showToast('Logged out of Admin mode.');
             } else {
@@ -1085,11 +1031,32 @@ async function uploadSupabaseAudio(file, storyId) {
         document.getElementById('closeLoginModal').addEventListener('click', () => adminLoginModal.classList.add('hidden'));
         document.getElementById('cancelLoginBtn').addEventListener('click', () => adminLoginModal.classList.add('hidden'));
 
-        adminLoginForm.addEventListener('submit', (e) => {
+        adminLoginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const user = document.getElementById('loginUsername').value.trim();
             const pass = document.getElementById('loginPassword').value.trim();
-            if (user === 'admin' && pass === 'saintliness') {
+            const { error } = await sb.auth.signInWithPassword({ email: user, password: pass });
+            if (!error) {
+                adminLoginModal.classList.add('hidden');
+                adminLoginForm.reset();
+                setAdminState(true);
+                showToast('Welcome, Admin! You can now add or edit stories.');
+            } else {
+                loginError.textContent = error.message;
+                loginError.classList.remove('hidden');
+            }
+        });
+        });
+
+        document.getElementById('closeLoginModal').addEventListener('click', () => adminLoginModal.classList.add('hidden'));
+        document.getElementById('cancelLoginBtn').addEventListener('click', () => adminLoginModal.classList.add('hidden'));
+
+        adminLoginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const user = document.getElementById('loginUsername').value.trim();
+            const pass = document.getElementById('loginPassword').value.trim();
+            const { error } = await sb.auth.signInWithPassword({ email: user, password: pass });
+if (!error) {
                 adminLoginModal.classList.add('hidden');
                 adminLoginForm.reset();
                 setAdminState(true);
