@@ -3,18 +3,61 @@
 <script type="module">
   import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-  const supabase = createClient(
-    'https://kennrkdxbdvhcceyuqrq.supabase.co',
-    'sb_publishable_ZqNcg2OI1GJGK9yHOEKUyA_L2QIQAh2'
-  );
+  const SUPABASE_URL = 'https://kennrkdxbdvhcceyuqrq.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_ZqNcg2OI1GJGK9yHOEKUyA_L2QIQAh2';
+  const BUCKET = 'audiobook'; // Must match your Storage bucket name
 
-  const { data, error } = await supabase
-    .from('your_table')
-    .select('*');
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  console.log({ data, error });
+  async function uploadSupabaseAudio(file, folder = 'story') {
+    if (!file) return '';
+
+    const safeFolder = String(folder).replace(/[^a-zA-Z0-9_-]/g, '_');
+    const safeName = String(file.name || 'audio.mp3').replace(/[^a-zA-Z0-9._-]/g, '_');
+    const objectPath = `${safeFolder}/${Date.now()}-${safeName}`;
+
+    const { data, error } = await supabase.storage
+      .from(BUCKET)
+      .upload(objectPath, file, {
+        contentType: file.type || 'audio/mpeg',
+        upsert: true
+      });
+
+    if (error) {
+      console.error('Supabase upload error:', error);
+      return '';
+    }
+
+    const { data: urlData } = supabase.storage.from(BUCKET).getPublicUrl(data.path);
+    return urlData.publicUrl;
+  }
+
+  window.createStoryWithAudio = async function createStoryWithAudio({ title, body, audioFile }) {
+    // 1. Upload the MP3 first so you have a real public URL (or '' if skipped/failed)
+    const audioUrl = await uploadSupabaseAudio(audioFile, title || 'story');
+
+    // 2. Insert the story row with audio_url wired in
+    const { data, error } = await supabase
+      .from('stories')
+      .insert([
+        {
+          title,
+          body,
+          audio_url: audioUrl || null
+        }
+      ])
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Story insert error:', error);
+      showToast(`Could not save story: ${error.message}`);
+      return null;
+    }
+
+    return data;
+  };
 </script>
-    
     <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
